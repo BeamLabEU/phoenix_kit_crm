@@ -16,9 +16,7 @@ defmodule PhoenixKitCRM.ExternalRef do
   needs its source (a CHECK), so an importer can always find the record it
   wrote last time: `PhoenixKitCRM.Companies.get_company_by_external_ref/2`,
   `PhoenixKitCRM.Contacts.get_contact_by_external_ref/2` and their batched
-  `map_*` forms. The index covers trashed rows too: a trashed company keeps
-  its reference, and the lookup finds it, so a sync can restore it instead
-  of creating a second one.
+  `map_*` forms.
   """
 
   use Gettext, backend: PhoenixKitCRM.Gettext

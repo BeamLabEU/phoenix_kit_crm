@@ -56,7 +56,7 @@ defmodule PhoenixKitCRM.Schemas.InteractionParty do
     party
     |> cast(attrs, @castable)
     |> validate_required([:raw_name])
-    |> validate_length(:raw_name, max: 255)
+    |> validate_length(:raw_name, max: 255, count: :codepoints)
     |> validate_exclusive_arc()
     |> check_constraint(:contact_uuid,
       name: :phoenix_kit_crm_party_exclusive_arc,

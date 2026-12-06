@@ -78,12 +78,12 @@ defmodule PhoenixKitCRM.Schemas.Company do
     |> PhoenixKitCRM.ServerOwnedMetadata.keep()
     |> validate_required([:name])
     |> validate_inclusion(:status, @statuses)
-    |> validate_length(:name, max: 255)
+    |> validate_length(:name, max: 255, count: :codepoints)
     |> validate_length(:website, max: 255, count: :codepoints)
-    |> validate_length(:logo_url, max: 500)
+    |> validate_length(:logo_url, max: 500, count: :codepoints)
     |> validate_length(:email, max: 255, count: :codepoints)
     |> validate_length(:phone, max: 50, count: :codepoints)
-    |> validate_length(:industry, max: 255)
+    |> validate_length(:industry, max: 255, count: :codepoints)
   end
 
   @doc "Sets or clears the optional organization-user mirror link (controlled, not from form params)."

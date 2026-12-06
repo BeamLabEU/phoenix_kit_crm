@@ -178,7 +178,7 @@ defmodule PhoenixKitCRM.Schemas.PartyRoleType do
 
   defp validate_key(changeset) do
     changeset
-    |> validate_length(:key, min: 1, max: @key_max)
+    |> validate_length(:key, min: 1, max: @key_max, count: :codepoints)
     |> validate_format(:key, @key_format,
       message: "must be lowercase letters, digits and _, starting with a letter"
     )

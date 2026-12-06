@@ -65,8 +65,8 @@ defmodule PhoenixKitCRM.Schemas.ContactList do
     # doesn't get flagged as missing slug before it's been filled in.
     |> auto_generate_slug()
     |> validate_required([:name, :slug])
-    |> validate_length(:name, min: 1, max: 255)
-    |> validate_length(:slug, min: 1, max: 255)
+    |> validate_length(:name, min: 1, max: 255, count: :codepoints)
+    |> validate_length(:slug, min: 1, max: 255, count: :codepoints)
     |> validate_inclusion(:status, @statuses)
     |> validate_format(:slug, ~r/^[a-z0-9][a-z0-9-]*$/,
       message: "must contain only lowercase letters, numbers, and hyphens"

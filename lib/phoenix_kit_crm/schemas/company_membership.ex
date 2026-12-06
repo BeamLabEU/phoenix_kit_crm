@@ -50,8 +50,8 @@ defmodule PhoenixKitCRM.Schemas.CompanyMembership do
     membership
     |> cast(attrs, @castable)
     |> validate_required([:contact_uuid, :company_uuid])
-    |> validate_length(:role_in_company, max: 255)
-    |> validate_length(:department, max: 255)
+    |> validate_length(:role_in_company, max: 255, count: :codepoints)
+    |> validate_length(:department, max: 255, count: :codepoints)
     |> assoc_constraint(:contact)
     |> assoc_constraint(:company)
     |> unique_constraint([:contact_uuid, :company_uuid],

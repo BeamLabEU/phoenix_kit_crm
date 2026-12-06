@@ -4,6 +4,45 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.21.0 - 2026-11-29
+
+### Added
+
+- **External references on companies and contacts (V11).** `external_source`
+  names an outside system and `external_id` is its id there, so an importer or
+  sync finds the record it wrote last time. A pair is unique per table, trashed
+  rows included, and an id needs its source. The source is stored trimmed and
+  lowercase. Look records up with `Companies.get_company_by_external_ref/2`,
+  `Contacts.get_contact_by_external_ref/2` and the batched
+  `map_companies_by_external_ids/2` / `map_contacts_by_external_ids/2`. Both
+  forms edit the fields, the profile pages show them, and the projects API's
+  `/ext/companies` answers them. Translated in English, Estonian and Russian.
+- **The supplier backfill carries catalogue V8's primary contacts.** With the
+  catalogue's `phoenix_kit_cat_supplier_contacts` table present,
+  `mix phoenix_kit_crm.import_suppliers_from_catalogue` matches on the primary
+  email and web address ahead of the free text, fills the company's empty
+  email, phone and website (never overwriting a value), and adds the primary
+  person as a contact at the company. Without the table the run is unchanged.
+- A Content-Security-Policy lint test: the module's templates and hooks bundle
+  carry no inline `<script>` / `<style>`, no inline event handler and no string
+  evaluation, so the pages work under a nonce-only host policy.
+
+### Changed
+
+- `--apply` in the catalogue backfills commits each supplier or manufacturer as
+  one transaction: the source row is locked and its link re-checked, so a
+  failed stamp leaves no orphaned company, role or contact, and two runs cannot
+  create the same company twice.
+- Dependencies updated; locked core is 3.10.0.
+
+### Fixed
+
+- Length checks count code points, as the `varchar` columns do. A value with
+  decomposed accents could pass validation and then fail on the write, crashing
+  the form instead of showing a field error. This covers companies, contacts,
+  memberships, lists, interactions and their parties.
+- The docs build no longer warns on `expected_schema/0`.
+
 ## 0.20.0 - 2026-11-15
 
 ### Changed

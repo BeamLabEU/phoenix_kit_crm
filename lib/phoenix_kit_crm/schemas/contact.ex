@@ -95,8 +95,8 @@ defmodule PhoenixKitCRM.Schemas.Contact do
     |> validate_required([:name])
     |> validate_inclusion(:status, @statuses)
     |> validate_length(:name, max: 255, count: :codepoints)
-    |> validate_length(:email, max: 255)
-    |> validate_length(:phone, max: 50)
+    |> validate_length(:email, max: 255, count: :codepoints)
+    |> validate_length(:phone, max: 50, count: :codepoints)
     |> maybe_validate_email()
     |> maybe_validate_locale()
     |> unique_constraint(:user_uuid,

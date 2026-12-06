@@ -77,7 +77,7 @@ defmodule PhoenixKitCRM.Schemas.PartyRole do
     # FK is the backstop for a key that is not in it; "is it still ACTIVE" is
     # the context's call (`PartyRoles.grant_role/4`), because a party may keep
     # holding a role whose type has since been archived.
-    |> validate_length(:role, max: PartyRoleType.key_max())
+    |> validate_length(:role, max: PartyRoleType.key_max(), count: :codepoints)
     |> foreign_key_constraint(:role,
       name: :phoenix_kit_crm_party_roles_role_fkey,
       message: "is not a known party role"

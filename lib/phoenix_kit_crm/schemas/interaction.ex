@@ -114,8 +114,8 @@ defmodule PhoenixKitCRM.Schemas.Interaction do
     |> validate_inclusion(:interaction_type, @types,
       message: "must be one of: #{Enum.join(@types, ", ")}"
     )
-    |> validate_length(:subject, max: 255)
-    |> validate_length(:time_zone, max: 64)
+    |> validate_length(:subject, max: 255, count: :codepoints)
+    |> validate_length(:time_zone, max: 64, count: :codepoints)
     |> validate_number(:duration_minutes, greater_than: 0, less_than_or_equal_to: 1440)
     |> validate_status()
     |> assoc_constraint(:contact)
@@ -142,8 +142,8 @@ defmodule PhoenixKitCRM.Schemas.Interaction do
     |> validate_inclusion(:interaction_type, @types,
       message: "must be one of: #{Enum.join(@types, ", ")}"
     )
-    |> validate_length(:subject, max: 255)
-    |> validate_length(:time_zone, max: 64)
+    |> validate_length(:subject, max: 255, count: :codepoints)
+    |> validate_length(:time_zone, max: 64, count: :codepoints)
     |> validate_number(:duration_minutes, greater_than: 0, less_than_or_equal_to: 1440)
     |> validate_status()
     |> assoc_constraint(:owner_user)
@@ -179,7 +179,7 @@ defmodule PhoenixKitCRM.Schemas.Interaction do
       changeset
       |> update_change(:location, &blank_to_nil/1)
       |> validate_required([:status])
-      |> validate_length(:location, max: 200)
+      |> validate_length(:location, max: 200, count: :codepoints)
       |> validate_inclusion(:status, @statuses,
         message: "must be one of: #{Enum.join(@statuses, ", ")}"
       )

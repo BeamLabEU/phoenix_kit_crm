@@ -9,6 +9,7 @@ An interaction-tracking CRM: **contacts** (people) and **companies** (legal enti
 - **Contacts** — people with profile fields, an optional linked login account, a circular avatar, and soft-delete (trash/restore). Each contact has **Interactions**, **Files**, **Images**, **Comments**, and **Events** (activity) tabs.
 - **Companies** — legal entities with a **Members** roster (contacts + their role/department), a logo, soft-delete, and the same Files/Images/Comments/Events tabs. The **Interactions** tab both logs company-level interactions and merges in the members' own, behind an All | Company | People filter.
 - **Interactions** — logged interactions (call/email/meeting/note/other) anchored to exactly one record — a contact **or a company** (the exclusive-arc anchor; `subject` is just the title) — with resolvable involved parties (CRM contacts or staff people) and a profile snapshot frozen at save time. "Anna at Acme" is a company-anchored interaction with Anna as a party, and shows on both pages.
+- **External references** — a company or contact can carry the id an outside system knows it by (`external_source` + `external_id`, unique per source), so an importer or sync finds the record it wrote last time: `Companies.get_company_by_external_ref/2`, `Contacts.get_contact_by_external_ref/2` and the batched `map_*_by_external_ids/2`. See `PhoenixKitCRM.ExternalRef`.
 - **Role opt-in** — choose which non-system roles can access CRM; enabled roles get their own subtab under `/admin/crm/role/:role_uuid`.
 - **Per-user column config** — each admin picks which columns to show; the choice is kept in core's per-user view preferences.
 - **Activity logging** — create/update/trash/delete across contacts, companies, and interactions is recorded and surfaced on each record's Events tab.
@@ -60,7 +61,8 @@ a `crm_schema:<N>` comment marker on `phoenix_kit_crm_contacts`.
 
 - `phoenix_kit_crm_contacts`, `phoenix_kit_crm_companies`, `phoenix_kit_crm_company_memberships` — the people, legal entities, and their associations
 - `phoenix_kit_crm_interactions`, `phoenix_kit_crm_interaction_parties` — logged interactions (anchored to a contact XOR a company) + their involved parties
-- `phoenix_kit_crm_party_roles` — supplier/customer/manufacturer/partner roles on companies and contacts
+- `phoenix_kit_crm_party_role_types` — the party-role vocabulary: the four built-ins plus any a host or admin defines
+- `phoenix_kit_crm_party_roles` — a role from that vocabulary on a company or contact
 - `phoenix_kit_crm_lists`, `phoenix_kit_crm_list_members` — mailing lists + their members
 - `phoenix_kit_crm_role_settings` — which roles have CRM access enabled
 - `phoenix_kit_crm_user_role_view` — per-user, per-scope view configuration
