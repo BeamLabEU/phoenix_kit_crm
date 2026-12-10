@@ -167,7 +167,7 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     assert has_element?(view, "#test-page-title", "Grace Hopper")
   end
 
-  test "the edit page's trail is the contact page's trail plus the contact", %{conn: conn} do
+  test "the edit page's trail stops at the list; the header names the contact", %{conn: conn} do
     {:ok, contact} = Contacts.create_contact(%{"name" => "Grace Hopper"})
 
     {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}/edit")
@@ -175,13 +175,18 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     assert has_element?(view, "#test-page-section[href='#{admin()}/crm']", "CRM")
     assert has_element?(view, "#test-page-crumbs a[href='#{admin()}/crm/contacts']", "Contacts")
 
-    assert has_element?(
+    refute has_element?(
              view,
-             "#test-page-crumbs a[href='#{admin()}/crm/contacts/#{contact.uuid}']",
-             "Grace Hopper"
+             "#test-page-crumbs a[href='#{admin()}/crm/contacts/#{contact.uuid}']"
            )
 
-    assert has_element?(view, "#test-page-title", "Edit")
+    assert has_element?(view, "#test-page-title", "Edit Grace Hopper")
+
+    assert has_element?(
+             view,
+             "a#test-page-heading[href='#{admin()}/crm/contacts/#{contact.uuid}']",
+             "Grace Hopper"
+           )
   end
 
   test "the show strip is core nav_tabs (border) with prefixed patch hrefs", %{conn: conn} do

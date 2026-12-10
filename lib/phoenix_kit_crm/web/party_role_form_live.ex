@@ -44,8 +44,8 @@ defmodule PhoenixKitCRM.Web.PartyRoleFormLive do
       type ->
         {:noreply,
          socket
+         |> assign(header_titles(socket.assigns.live_action, type))
          |> assign(
-           page_title: page_title(socket.assigns.live_action),
            page_section: gettext("Settings"),
            page_section_path: Routes.path("/admin/settings"),
            page_crumbs: [
@@ -62,8 +62,20 @@ defmodule PhoenixKitCRM.Web.PartyRoleFormLive do
   defp load_type(:new, _params), do: %PartyRoleType{}
   defp load_type(:edit, %{"uuid" => uuid}), do: PartyRoleTypes.get_type(uuid)
 
-  defp page_title(:new), do: gettext("New party role")
-  defp page_title(:edit), do: gettext("Edit party role")
+  # A new role's page is "New party role"; an edit page names the role in
+  # the header (it has no page of its own, so no link) and "Edit <role>" in
+  # the tab.
+  defp header_titles(:new, _type), do: [page_title: gettext("New party role")]
+
+  defp header_titles(:edit, type) do
+    name =
+      case PartyRoleTypes.name(type) do
+        name when is_binary(name) and name != "" -> name
+        _ -> gettext("Untitled")
+      end
+
+    [page_title: gettext("Edit %{name}", name: name), page_heading: name]
+  end
 
   defp assign_changeset(socket, %Ecto.Changeset{} = changeset) do
     assign(socket, changeset: changeset, form: to_form(changeset, as: :party_role))

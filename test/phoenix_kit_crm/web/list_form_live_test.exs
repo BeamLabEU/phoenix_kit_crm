@@ -39,6 +39,22 @@ defmodule PhoenixKitCRM.Web.ListFormLiveTest do
     )
   end
 
+  test "the edit page names the list in the header, linking to its members", %{conn: conn} do
+    {:ok, list} = Lists.create_list(%{"name" => "Beta Testers", "slug" => "beta-testers"})
+
+    {:ok, view, _html} = live(conn, "/en/admin/crm/lists/#{list.uuid}/edit")
+
+    assert has_element?(view, "#test-page-crumbs a[href='#{admin()}/crm/lists']", "Lists")
+    refute has_element?(view, "#test-page-crumbs a", "Beta Testers")
+    assert has_element?(view, "#test-page-title", "Edit Beta Testers")
+
+    assert has_element?(
+             view,
+             "a#test-page-heading[href='#{admin()}/crm/lists/#{list.uuid}/members']",
+             "Beta Testers"
+           )
+  end
+
   test "editing a list updates it", %{conn: conn} do
     {:ok, list} = Lists.create_list(%{"name" => "Original", "slug" => "original"})
 

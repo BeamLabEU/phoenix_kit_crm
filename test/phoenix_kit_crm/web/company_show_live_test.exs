@@ -460,7 +460,7 @@ defmodule PhoenixKitCRM.Web.CompanyShowLiveTest do
     assert has_element?(view, "#test-page-title", "Initech")
   end
 
-  test "the edit page's trail is the company page's trail plus the company", %{conn: conn} do
+  test "the edit page's trail stops at the list; the header names the company", %{conn: conn} do
     {:ok, company} = Companies.create_company(%{"name" => "Initech"})
 
     {:ok, view, _html} = live(conn, "/en/admin/crm/companies/#{company.uuid}/edit")
@@ -468,13 +468,18 @@ defmodule PhoenixKitCRM.Web.CompanyShowLiveTest do
     assert has_element?(view, "#test-page-section[href='#{admin()}/crm']", "CRM")
     assert has_element?(view, "#test-page-crumbs a[href='#{admin()}/crm/companies']", "Companies")
 
-    assert has_element?(
+    refute has_element?(
              view,
-             "#test-page-crumbs a[href='#{admin()}/crm/companies/#{company.uuid}']",
-             "Initech"
+             "#test-page-crumbs a[href='#{admin()}/crm/companies/#{company.uuid}']"
            )
 
-    assert has_element?(view, "#test-page-title", "Edit")
+    assert has_element?(view, "#test-page-title", "Edit Initech")
+
+    assert has_element?(
+             view,
+             "a#test-page-heading[href='#{admin()}/crm/companies/#{company.uuid}']",
+             "Initech"
+           )
   end
 
   test "the show strip is core nav_tabs (border) with prefixed patch hrefs", %{conn: conn} do

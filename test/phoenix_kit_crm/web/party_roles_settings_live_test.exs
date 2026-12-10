@@ -138,6 +138,16 @@ defmodule PhoenixKitCRM.Web.PartyRolesSettingsLiveTest do
       assert PartyRoleTypes.description(PartyRoleTypes.get_type(carrier.uuid)) == nil
     end
 
+    test "the edit page names the role in the header and the tab", %{conn: conn} do
+      carrier = carrier!()
+      {:ok, view, _html} = live(conn, "/en/admin/crm/settings/party-roles/#{carrier.uuid}/edit")
+
+      assert has_element?(view, "#test-page-title", "Edit Carrier")
+      assert has_element?(view, "span#test-page-heading", "Carrier")
+      refute has_element?(view, "a#test-page-heading")
+      refute has_element?(view, "#test-page-crumbs", "Carrier")
+    end
+
     test "clearing a custom role's name is refused on save", %{conn: conn} do
       carrier = carrier!()
       {:ok, view, _html} = live(conn, "/en/admin/crm/settings/party-roles/#{carrier.uuid}/edit")

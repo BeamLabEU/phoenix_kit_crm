@@ -3014,9 +3014,20 @@ msgstr ""
 msgid "Delete this role? This cannot be undone."
 msgstr ""
 
-#: lib/phoenix_kit_crm/web/party_role_form_live.ex:66
+#: lib/phoenix_kit_crm/web/company_form_live.ex
+#: lib/phoenix_kit_crm/web/contact_form_live.ex
+#: lib/phoenix_kit_crm/web/list_form_live.ex
+#: lib/phoenix_kit_crm/web/party_role_form_live.ex
 #, elixir-autogen, elixir-format
-msgid "Edit party role"
+msgid "Edit %{name}"
+msgstr ""
+
+#: lib/phoenix_kit_crm/web/company_form_live.ex
+#: lib/phoenix_kit_crm/web/contact_form_live.ex
+#: lib/phoenix_kit_crm/web/list_form_live.ex
+#: lib/phoenix_kit_crm/web/party_role_form_live.ex
+#, elixir-autogen, elixir-format
+msgid "Untitled"
 msgstr ""
 
 #: lib/phoenix_kit_crm/web/settings_live.ex:309

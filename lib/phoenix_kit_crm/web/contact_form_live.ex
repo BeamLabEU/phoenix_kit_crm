@@ -79,8 +79,8 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
   end
 
   # The admin header trail: `CRM / Contacts / New contact` for a new record,
-  # `CRM / Contacts / <contact> / Edit` once it exists — the section is the
-  # module, the crumbs are the levels above, the title is only this page.
+  # `CRM / Contacts / <contact>` once it exists, the name linking to the
+  # contact's page and the tab reading "Edit <contact>".
   defp assign_header(socket, %Contact{uuid: nil}) do
     socket
     |> assign(:page_title, gettext("New contact"))
@@ -90,14 +90,23 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
   end
 
   defp assign_header(socket, %Contact{} = contact) do
+    name = header_name(contact)
+
     socket
-    |> assign(:page_title, gettext("Edit"))
+    |> assign(:page_title, gettext("Edit %{name}", name: name))
+    |> assign(:page_heading, name)
+    |> assign(:page_heading_path, Paths.contact(contact.uuid))
     |> assign(:page_section, gettext("CRM"))
     |> assign(:page_section_path, Paths.index())
-    |> assign(:page_crumbs, [
-      %{label: gettext("Contacts"), path: Paths.contacts()},
-      %{label: Contact.display_name(contact), path: Paths.contact(contact.uuid)}
-    ])
+    |> assign(:page_crumbs, [%{label: gettext("Contacts"), path: Paths.contacts()}])
+  end
+
+  # `Contact.display_name/1` (name, else email), with a translated fallback.
+  defp header_name(%Contact{} = contact) do
+    case Enum.find([contact.name, contact.email], &(is_binary(&1) and String.trim(&1) != "")) do
+      nil -> gettext("Untitled")
+      name -> name
+    end
   end
 
   defp assign_edit_form(socket, contact) do

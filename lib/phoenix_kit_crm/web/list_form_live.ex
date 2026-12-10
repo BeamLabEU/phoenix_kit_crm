@@ -40,8 +40,8 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
   end
 
   # The admin header trail: `CRM / Lists / New list` for a new list,
-  # `CRM / Lists / <list> / Edit` once it exists. A list's own page is its
-  # Members page, so that is where the record crumb points.
+  # `CRM / Lists / <list>` once it exists, the tab reading "Edit <list>". A
+  # list's own page is its Members page, so that is where the name links.
   defp assign_header(socket, %ContactList{uuid: nil}) do
     socket
     |> assign(:page_title, gettext("New list"))
@@ -51,15 +51,22 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
   end
 
   defp assign_header(socket, %ContactList{} = list) do
+    name = header_name(list)
+
     socket
-    |> assign(:page_title, gettext("Edit"))
+    |> assign(:page_title, gettext("Edit %{name}", name: name))
+    |> assign(:page_heading, name)
+    |> assign(:page_heading_path, Paths.list_members(list.uuid))
     |> assign(:page_section, gettext("CRM"))
     |> assign(:page_section_path, Paths.index())
-    |> assign(:page_crumbs, [
-      %{label: gettext("Lists"), path: Paths.lists()},
-      %{label: list.name, path: Paths.list_members(list.uuid)}
-    ])
+    |> assign(:page_crumbs, [%{label: gettext("Lists"), path: Paths.lists()}])
   end
+
+  defp header_name(%ContactList{name: name}) when is_binary(name) do
+    if String.trim(name) == "", do: gettext("Untitled"), else: name
+  end
+
+  defp header_name(%ContactList{}), do: gettext("Untitled")
 
   @impl true
   def handle_event("validate", %{"list" => params} = _payload, socket) do
