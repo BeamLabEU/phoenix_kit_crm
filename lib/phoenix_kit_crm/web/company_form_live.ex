@@ -17,6 +17,7 @@ defmodule PhoenixKitCRM.Web.CompanyFormLive do
   alias PhoenixKitCRM.{AccountGuard, Activity, Companies, Mirror, PartyRoleTypes, Paths}
   alias PhoenixKitCRM.ManagedMirror
   alias PhoenixKitCRM.Schemas.Company
+  alias PhoenixKitCRM.Web.EditHeader
 
   # Whitelist for the conflict-resolution form's per-field radios — never
   # `String.to_existing_atom/1` a submitted param directly (same discipline
@@ -78,8 +79,9 @@ defmodule PhoenixKitCRM.Web.CompanyFormLive do
   end
 
   # The admin header trail: `CRM / Companies / New company` for a new record,
-  # `CRM / Companies / <company> / Edit` once it exists — the section is the
-  # module, the crumbs are the levels above, the title is only this page.
+  # `CRM / Companies / <company>` once it exists, the name linking to the
+  # company's page and the tab reading "Edit <company>" (`EditHeader`, which
+  # keeps the company as a linked crumb on a core without `page_heading`).
   defp assign_header(socket, %Company{uuid: nil}) do
     socket
     |> assign(:page_title, gettext("New company"))
@@ -90,13 +92,13 @@ defmodule PhoenixKitCRM.Web.CompanyFormLive do
 
   defp assign_header(socket, %Company{} = company) do
     socket
-    |> assign(:page_title, gettext("Edit"))
     |> assign(:page_section, gettext("CRM"))
     |> assign(:page_section_path, Paths.index())
-    |> assign(:page_crumbs, [
-      %{label: gettext("Companies"), path: Paths.companies()},
-      %{label: Company.display_name(company), path: Paths.company(company.uuid)}
-    ])
+    |> EditHeader.assign_edit(
+      company.name,
+      [%{label: gettext("Companies"), path: Paths.companies()}],
+      Paths.company(company.uuid)
+    )
   end
 
   defp linked_user_for(%Company{user_uuid: nil}), do: nil

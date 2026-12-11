@@ -50,6 +50,19 @@ defmodule PhoenixKitCRM.Test.Layouts do
          them somewhere for `html =~`/`has_element?` assertions to see
          them. --%>
     <div :if={assigns[:page_title]} id="test-page-title">{@page_title}</div>
+    <%!-- Stand-in for the header's record name on edit pages (`page_heading`,
+         a link when `page_heading_path` is set); `page_title` above stays
+         the tab title. --%>
+    <a
+      :if={assigns[:page_heading] && assigns[:page_heading_path]}
+      id="test-page-heading"
+      href={@page_heading_path}
+    >
+      {@page_heading}
+    </a>
+    <span :if={assigns[:page_heading] && !assigns[:page_heading_path]} id="test-page-heading">
+      {@page_heading}
+    </span>
     <div :if={assigns[:page_subtitle]} id="test-page-subtitle">{@page_subtitle}</div>
     <a :if={assigns[:page_section]} id="test-page-section" href={@page_section_path}>
       {@page_section}

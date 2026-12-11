@@ -17,6 +17,7 @@ defmodule PhoenixKitCRM.Web.PartyRoleFormLive do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitCRM.{Activity, PartyRoleTypes, Paths}
   alias PhoenixKitCRM.Schemas.PartyRoleType
+  alias PhoenixKitCRM.Web.EditHeader
 
   @translatable_fields ["name", "description"]
 
@@ -45,16 +46,12 @@ defmodule PhoenixKitCRM.Web.PartyRoleFormLive do
         {:noreply,
          socket
          |> assign(
-           page_title: page_title(socket.assigns.live_action),
            page_section: gettext("Settings"),
            page_section_path: Routes.path("/admin/settings"),
-           page_crumbs: [
-             %{label: gettext("CRM"), path: Paths.settings()},
-             %{label: gettext("Party roles"), path: Paths.party_roles()}
-           ],
            type: type,
            derived_key: nil
          )
+         |> assign_header(socket.assigns.live_action, type)
          |> assign_changeset(PartyRoleTypes.change_type(type))}
     end
   end
@@ -62,8 +59,23 @@ defmodule PhoenixKitCRM.Web.PartyRoleFormLive do
   defp load_type(:new, _params), do: %PartyRoleType{}
   defp load_type(:edit, %{"uuid" => uuid}), do: PartyRoleTypes.get_type(uuid)
 
-  defp page_title(:new), do: gettext("New party role")
-  defp page_title(:edit), do: gettext("Edit party role")
+  # A new role's page is "New party role"; an edit page names the role in
+  # the header and reads "Edit <role>" in the tab. A role has no page of its
+  # own, so the name links nowhere and there is no crumb for it on any core.
+  defp assign_header(socket, :new, _type) do
+    assign(socket, page_title: gettext("New party role"), page_crumbs: header_crumbs())
+  end
+
+  defp assign_header(socket, :edit, type) do
+    EditHeader.assign_edit(socket, PartyRoleTypes.name(type), header_crumbs())
+  end
+
+  defp header_crumbs do
+    [
+      %{label: gettext("CRM"), path: Paths.settings()},
+      %{label: gettext("Party roles"), path: Paths.party_roles()}
+    ]
+  end
 
   defp assign_changeset(socket, %Ecto.Changeset{} = changeset) do
     assign(socket, changeset: changeset, form: to_form(changeset, as: :party_role))

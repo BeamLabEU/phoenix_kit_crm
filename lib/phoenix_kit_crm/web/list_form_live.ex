@@ -8,6 +8,7 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
   alias PhoenixKit.Modules.Languages
   alias PhoenixKitCRM.{Activity, Lists, Paths}
   alias PhoenixKitCRM.Schemas.ContactList
+  alias PhoenixKitCRM.Web.EditHeader
 
   @impl true
   def mount(_params, _session, socket), do: {:ok, socket}
@@ -40,8 +41,10 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
   end
 
   # The admin header trail: `CRM / Lists / New list` for a new list,
-  # `CRM / Lists / <list> / Edit` once it exists. A list's own page is its
-  # Members page, so that is where the record crumb points.
+  # `CRM / Lists / <list>` once it exists, the tab reading "Edit <list>". A
+  # list's own page is its Members page, so that is where the name links
+  # (`EditHeader`, which keeps the list as a linked crumb on a core without
+  # `page_heading`).
   defp assign_header(socket, %ContactList{uuid: nil}) do
     socket
     |> assign(:page_title, gettext("New list"))
@@ -52,13 +55,13 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
 
   defp assign_header(socket, %ContactList{} = list) do
     socket
-    |> assign(:page_title, gettext("Edit"))
     |> assign(:page_section, gettext("CRM"))
     |> assign(:page_section_path, Paths.index())
-    |> assign(:page_crumbs, [
-      %{label: gettext("Lists"), path: Paths.lists()},
-      %{label: list.name, path: Paths.list_members(list.uuid)}
-    ])
+    |> EditHeader.assign_edit(
+      list.name,
+      [%{label: gettext("Lists"), path: Paths.lists()}],
+      Paths.list_members(list.uuid)
+    )
   end
 
   @impl true

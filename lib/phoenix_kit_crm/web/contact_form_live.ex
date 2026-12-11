@@ -19,6 +19,7 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKitCRM.{AccountGuard, Activity, Companies, Contacts, Mirror, PartyRoleTypes, Paths}
   alias PhoenixKitCRM.Schemas.Contact
+  alias PhoenixKitCRM.Web.EditHeader
 
   # Whitelist for the conflict-resolution form's per-field radios — never
   # `String.to_atom/1` (atom-exhaustion) or `String.to_existing_atom/1`
@@ -79,8 +80,9 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
   end
 
   # The admin header trail: `CRM / Contacts / New contact` for a new record,
-  # `CRM / Contacts / <contact> / Edit` once it exists — the section is the
-  # module, the crumbs are the levels above, the title is only this page.
+  # `CRM / Contacts / <contact>` once it exists, the name linking to the
+  # contact's page and the tab reading "Edit <contact>" (`EditHeader`, which
+  # keeps the contact as a linked crumb on a core without `page_heading`).
   defp assign_header(socket, %Contact{uuid: nil}) do
     socket
     |> assign(:page_title, gettext("New contact"))
@@ -89,15 +91,16 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
     |> assign(:page_crumbs, [%{label: gettext("Contacts"), path: Paths.contacts()}])
   end
 
+  # The name, else the email: `Contact.display_name/1`'s order.
   defp assign_header(socket, %Contact{} = contact) do
     socket
-    |> assign(:page_title, gettext("Edit"))
     |> assign(:page_section, gettext("CRM"))
     |> assign(:page_section_path, Paths.index())
-    |> assign(:page_crumbs, [
-      %{label: gettext("Contacts"), path: Paths.contacts()},
-      %{label: Contact.display_name(contact), path: Paths.contact(contact.uuid)}
-    ])
+    |> EditHeader.assign_edit(
+      [contact.name, contact.email],
+      [%{label: gettext("Contacts"), path: Paths.contacts()}],
+      Paths.contact(contact.uuid)
+    )
   end
 
   defp assign_edit_form(socket, contact) do

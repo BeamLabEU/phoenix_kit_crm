@@ -133,6 +133,15 @@ Repo-specific aliases: `mix test.setup` (`ecto.create` + `ecto.migrate` on
   LiveViews never do. Assigns available in admin pages:
   `@phoenix_kit_current_scope`, `@phoenix_kit_current_user`, `@current_locale`,
   `@url_path`.
+- **An edit page is named by its record** (`Web.EditHeader.assign_edit/4`,
+  called from `handle_params/3` — core clears `page_heading` on every later
+  `handle_params`): the header shows the name, linked to the record's page,
+  the tab reads "Edit <name>", and the trail stops at the list. That needs
+  core's `page_heading`, which is newer than the floor; on a core without it
+  the helper keeps the record as the last, linked crumb with the title
+  "Edit", because Cancel goes to the list and the crumb is then the page's
+  only link to the record. Drop the fallback when the floor passes the core
+  release that carries `PhoenixKitWeb.PageHeading`.
 - **Gettext:** own backend `PhoenixKitCRM.Gettext` over `priv/gettext`
   (en, et, ru). Modules add `use Gettext, backend: PhoenixKitCRM.Gettext`
   *after* the LiveView macro. Every tab carries
@@ -406,6 +415,7 @@ lib/phoenix_kit_crm/
     ├── events_component.ex / media_component.ex
     ├── components/{mirror_panel,mirror_conflict_modal,tab_intro}.ex
     ├── column_management.ex
+    ├── edit_header.ex                       # An edit page's header, named by its record
     └── cell_format.ex / interaction_helpers.ex / party_role_helpers.ex
 lib/mix/tasks/                               # One-time backfills: import suppliers / manufacturers
                                              # from the catalogue; rename the legacy client role

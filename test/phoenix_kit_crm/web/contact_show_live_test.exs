@@ -4,6 +4,7 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Users.Auth
   alias PhoenixKitCRM.{Attachments, Contacts, Interactions}
+  alias PhoenixKitCRM.Web.EditHeader
 
   defmodule OrdersBridge do
     def orders_for_contact(_contact) do
@@ -167,7 +168,10 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     assert has_element?(view, "#test-page-title", "Grace Hopper")
   end
 
-  test "the edit page's trail is the contact page's trail plus the contact", %{conn: conn} do
+  # On a core that renders `page_heading` the name is the header's title, linked,
+  # and the trail stops at the list; on one that does not, the contact stays the
+  # last crumb (`EditHeader`). Either way the page links to the contact.
+  test "the edit page's header names the contact and links to it", %{conn: conn} do
     {:ok, contact} = Contacts.create_contact(%{"name" => "Grace Hopper"})
 
     {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}/edit")
@@ -175,13 +179,18 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     assert has_element?(view, "#test-page-section[href='#{admin()}/crm']", "CRM")
     assert has_element?(view, "#test-page-crumbs a[href='#{admin()}/crm/contacts']", "Contacts")
 
-    assert has_element?(
-             view,
-             "#test-page-crumbs a[href='#{admin()}/crm/contacts/#{contact.uuid}']",
-             "Grace Hopper"
-           )
+    record = "[href='#{admin()}/crm/contacts/#{contact.uuid}']"
 
-    assert has_element?(view, "#test-page-title", "Edit")
+    if EditHeader.supported?() do
+      refute has_element?(view, "#test-page-crumbs a" <> record)
+      assert has_element?(view, "#test-page-title", "Edit Grace Hopper")
+      assert has_element?(view, "a#test-page-heading" <> record, "Grace Hopper")
+    else
+      assert has_element?(view, "#test-page-crumbs a" <> record, "Grace Hopper")
+      assert has_element?(view, "#test-page-title", "Edit")
+      refute has_element?(view, "#test-page-title", "Edit Grace Hopper")
+      refute has_element?(view, "#test-page-heading")
+    end
   end
 
   test "the show strip is core nav_tabs (border) with prefixed patch hrefs", %{conn: conn} do

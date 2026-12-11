@@ -28,3 +28,12 @@ merge into `main` in a scratch worktree and, uncommitted, in the working tree
 ## Verdict
 
 Mergeable once the first finding is settled; the second is the natural place to settle it. Nothing in the diff is wrong for a host on the core that carries `page_heading` — the problem is that no host can install that core yet.
+
+## Follow-up (2026-12-11, merged with the fix)
+
+The maintainer asked for the merge with the first finding fixed. Done in the merge commit:
+
+- **The record link survives on every core.** `PhoenixKitCRM.Web.EditHeader.assign_edit/4` holds the rule once. With `PhoenixKitWeb.PageHeading` loaded it assigns what the PR assigned (heading, heading path, "Edit \<name\>", the trail stopping at the list). Without it, it keeps the header `main` had: the record as the last, linked crumb and the title "Edit". A record with no page of its own (a party role) has no crumb to keep, so its title is "Edit \<name\>" on both.
+- **The four copies are gone** (second finding): the three `header_name/1` and `PartyRoleFormLive.header_titles/2` are replaced by calls to the helper; the name is trimmed, as core's is. Core's `assign_edit/3` is deliberately not called — it does not exist on the floor, and the strings are in this module's catalogue.
+- **Tests.** `edit_header_test.exs` covers both cores through the pure `assigns/4`, whichever core the suite runs on, plus the name rule and the `et` / `ru` strings. The four LiveView tests assert the branch `EditHeader.supported?/0` picks, so on the locked core they now prove the fallback end to end (the linked record crumb, "Edit", no heading), and on a core with `page_heading` what the PR's tests proved.
+- **Catalogues** re-extracted for the moved call sites: source references only. The extractor re-flagged the hand-maintained "Organization" column label as `elixir-autogen`; the flag was stripped again and its `column_config.ex` reference restored, per AGENTS.md.
