@@ -130,6 +130,27 @@ defmodule PhoenixKitCRM.ProjectApiTest do
     end
   end
 
+  test "lengths count code points, as the varchar columns do", %{project_uuid: pu, interaction: i} do
+    # "e" + U+0301: one grapheme, two code points.
+    decomposed = fn n -> String.duplicate("é", n) end
+
+    for {attrs, field, max} <- [
+          {%{"subject" => decomposed.(128)}, "subject", 255},
+          {%{"location" => decomposed.(101)}, "location", 200},
+          {%{"parties" => [%{"name" => decomposed.(128)}]}, "parties[0].name", 255}
+        ] do
+      assert {:error, {422, "validation_failed", _, %{^field => [message]}}} =
+               ProjectApi.update(ctx(pu), i.uuid, attrs)
+
+      assert message =~ "at most #{max} characters"
+    end
+
+    assert {:ok, %{interaction: %{subject: subject}}} =
+             ProjectApi.update(ctx(pu), i.uuid, %{"subject" => decomposed.(127)})
+
+    assert subject == decomposed.(127)
+  end
+
   test "trashed anchors are excluded from project lists, gets and updates", %{
     company: company,
     project_uuid: project_uuid,

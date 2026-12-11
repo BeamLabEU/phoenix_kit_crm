@@ -60,4 +60,58 @@ defmodule PhoenixKitCRM.I18nTest do
       end)
     end
   end
+
+  # Core's Settings overview (`/admin/settings`, core 3.11) lists and searches
+  # the CRM section by the settings tab's `metadata`, translated through the
+  # tab's backend. Driven through core's own reader, so a renamed key or a
+  # missing translation shows here.
+  describe "the settings tab on core's Settings overview" do
+    alias PhoenixKitWeb.Live.Settings.Sections
+
+    defp crm_section do
+      [section] =
+        Sections.from_tabs(PhoenixKitCRM.settings_tabs(),
+          module_tab_ids: [:admin_settings_crm],
+          module_descriptions: %{}
+        )
+
+      section
+    end
+
+    test "every group opens a tab the settings page knows" do
+      section = crm_section()
+
+      assert Enum.map(section.groups, & &1.path) ==
+               Enum.map(~w(general roles party-roles), &(section.path <> "?tab=" <> &1))
+    end
+
+    for locale <- ~w(et ru) do
+      test "the description, groups and items are translated in #{locale}" do
+        Gettext.with_locale(CRMGettext, unquote(locale), fn ->
+          section = crm_section()
+          assert section.description != PhoenixKitCRM.settings_tabs() |> hd() |> description()
+
+          for group <- section.groups do
+            assert group.label != group.msgid, "#{group.msgid} is untranslated"
+
+            for item <- group.items,
+                do: assert(item.label != item.msgid, "#{item.msgid} is untranslated")
+          end
+        end)
+      end
+    end
+
+    test "a search in the page's language and by an untranslated keyword finds the tab" do
+      Gettext.with_locale(CRMGettext, "ru", fn ->
+        section = crm_section()
+
+        assert [%{path: path} | _] = Sections.search([section], "роли сторон")
+        assert path =~ "?tab=party-roles"
+
+        assert Enum.any?(Sections.search([section], "supplier"), &(&1.path =~ "party-roles"))
+      end)
+    end
+
+    defp description(tab), do: tab.metadata.description
+  end
 end

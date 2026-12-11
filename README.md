@@ -104,8 +104,8 @@ Search for and select the first active manager explicitly. The company's email
 becomes a contact address; it may be shared with another account and never
 grants management by matching that account. Managers enter the organization
 from core's account menu and manage invitations in its account settings. The
-option needs core 3.5.0 or newer, which is this package's floor, so it is
-always compiled in. It stays hidden for anyone who is not an administrator of
+option needs core 3.5.0 or newer, below this package's 3.11.0 floor, so it
+is always compiled in. It stays hidden for anyone who is not an administrator of
 their own account, and when organization accounts are switched off.
 
 An account added to a session stack acts on its own authority. Only an

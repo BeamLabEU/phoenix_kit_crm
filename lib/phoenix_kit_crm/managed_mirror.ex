@@ -2,7 +2,7 @@ defmodule PhoenixKitCRM.ManagedMirror do
   @moduledoc """
   Managed-organization creation through core's authorized lifecycle.
 
-  Every core from the 3.5.0 floor ships that API. No email match grants
+  Every core since 3.5.0 ships that API; the floor is 3.11.0. No email match grants
   management, and this path never falls back to independent signup.
   `manager_actor` comes only from the trusted signed browser session at mount.
   The option stays hidden unless organization accounts are on and the actor

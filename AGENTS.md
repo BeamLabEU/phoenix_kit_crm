@@ -17,13 +17,14 @@ discovers it by adding the package to `deps` — no other config. The one option
 Orders tab (a module exporting `orders_for_contact/1`, returning maps with
 `:number`, `:path`, `:inserted_at`); unset, the tab is hidden.
 
-- **Depends on:** `phoenix_kit` `>= 3.5.0 and < 4.0.0` (Hex — 3.5.0 is the
-  minimum core every module requires; it carries `PhoenixKitWeb.Actor`,
-  `Activity.log/3`, `ResourceFolders`, `PhoenixKitWeb.Attachments` and
-  `Users.ViewPrefs`; the compound form keeps the ceiling open across every
-  core 3.x), `phoenix_kit_comments` `~> 0.5`
-  (hard — the contact and company profiles `use PhoenixKitComments.Embed` at
-  compile time, so the dep cannot be optional; the Comments *tab* is still
+- **Depends on:** `phoenix_kit` `>= 3.11.0 and < 4.0.0` (Hex — 3.11.0 is
+  the core this release is verified against; it carries `PhoenixKitWeb.Actor`,
+  `Activity.log/3`, `ResourceFolders`, `PhoenixKitWeb.Attachments`,
+  `Users.ViewPrefs` and the Settings overview that reads the settings tab's
+  `metadata`; the compound form keeps the ceiling open across every core
+  3.x), `phoenix_kit_comments` `~> 0.5` (hard — the contact and company
+  profiles `use PhoenixKitComments.Embed` at compile time, so the dep cannot
+  be optional; the Comments *tab* is still
   runtime-gated on `PhoenixKitComments.enabled?/0`). Also `phoenix_live_view`
   `~> 1.1`, `ecto_sql` `~> 3.13`, `gettext` `~> 1.0`, `nimble_csv` `~> 1.2`
   (list import), `rustler` (optional, mirroring core's own declaration for
@@ -437,9 +438,9 @@ contexts drop the user-side deltas, the CRM keeps its own value, the link is
 still made, and the conflict modal (`account_locked`) and the flash say so.
 
 **Managed mirrors.** `ManagedMirror` offers the explicit creation option through
-core's managed-organization API, which every core from the 3.5.0 floor ships.
-The signed-session actor and required first manager go to core's authorized
-lifecycle; a bare Scope/User or an email match grants no access. The company row
+core's managed-organization API, which every core since 3.5.0 ships (the
+floor is 3.11.0). The signed-session actor and required first manager go to
+core's authorized lifecycle; a bare Scope/User or an email match grants no access. The company row
 is locked and re-read before creation to avoid orphaning a concurrent mirror.
 `Mirror.field_map/2` maps managed company email to `contact_email`; comparisons,
 resolution and reverse adoption must never copy its `.invalid` login placeholder.
@@ -490,7 +491,11 @@ which uses the projects module's own PubSub contract.
 `disable_system/0`) and the one-time flag `crm_settings_backfilled` are the
 keys this module owns. It reads core's
 `enable_organization_accounts` to decide whether the Organizations subtab is
-visible, and core's `time_zone` for interaction timestamps.
+visible, and core's `time_zone` for interaction timestamps. The settings tab's
+`metadata` (a description, keywords, and one `search` group per `?tab=` id of
+`SettingsLive`) is what core's Settings overview lists and searches; a tab
+added to the page gets a group there, and `i18n_test.exs` drives it through
+core's `Sections` so a missing translation fails.
 
 **Permission.** The base key `"crm"` (label "CRM", icon `hero-users`) reaches
 the records and is carried by every record tab. One sub-key, `"crm.settings"`

@@ -373,7 +373,33 @@ defmodule PhoenixKitCRM do
         permission: @settings_permission,
         match: :exact,
         live_view: {PhoenixKitCRM.Web.SettingsLive, :index},
-        gettext_backend: PhoenixKitCRM.Gettext
+        gettext_backend: PhoenixKitCRM.Gettext,
+        # Core's Settings overview (`/admin/settings`) lists and searches the
+        # section by this, translating every label and the description
+        # through the tab's gettext backend. The groups are the page's
+        # `?tab=` ids (`SettingsLive`); keywords are matched, never shown,
+        # and not translated.
+        metadata: %{
+          description:
+            gettext_noop(
+              "Turn the CRM on or off, choose which roles get a CRM page, and edit the party roles"
+            ),
+          keywords: "crm contacts companies customers suppliers",
+          search: [
+            %{
+              label: gettext_noop("General"),
+              tab: "general",
+              items: [gettext_noop("Enable CRM")]
+            },
+            %{label: gettext_noop("Role Access"), tab: "roles", keywords: "permissions portal"},
+            %{
+              label: gettext_noop("Party roles"),
+              tab: "party-roles",
+              keywords: "supplier customer manufacturer partner vocabulary",
+              items: [gettext_noop("Add role")]
+            }
+          ]
+        }
       )
     ]
   end

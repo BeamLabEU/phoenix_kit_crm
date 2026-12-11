@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.22.0 - 2026-12-06
+
+### Added
+
+- **The CRM settings are listed and found on core's Settings overview.** The
+  settings tab describes itself in its `metadata`, so `/admin/settings` shows
+  the CRM section with a sentence and links to its General, Role Access and
+  Party roles tabs, and its search finds them in the page's language or by
+  words such as "supplier" or "permissions". Translated in English, Estonian
+  and Russian.
+
+### Changed
+
+- **Core pin raised to `>= 3.11.0 and < 4.0.0`.** The release is verified
+  against core 3.11.0, which brings the Settings overview. Locked core is
+  3.11.0.
+
+### Fixed
+
+- The projects API counts string lengths in code points, as the `varchar`
+  columns and the 0.21.0 changesets do. A subject, location or party name with
+  decomposed accents could pass the API's check and then be refused by the
+  changeset, without the field's own "at most N characters" message.
+- The managed-organization manager search button was untranslated in Estonian
+  and Russian.
+
 ## 0.21.0 - 2026-11-29
 
 ### Added

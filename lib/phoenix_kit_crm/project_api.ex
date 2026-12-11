@@ -639,12 +639,17 @@ defmodule PhoenixKitCRM.ProjectApi do
   defp string(v, field, max) when is_binary(v) do
     cond do
       String.contains?(v, <<0>>) -> invalid(field, "must not contain null bytes")
-      String.length(v) > max -> invalid(field, "at most #{max} characters")
+      codepoints(v) > max -> invalid(field, "at most #{max} characters")
       true -> {:ok, v}
     end
   end
 
   defp string(_, field, _max), do: invalid(field, "must be a string")
+
+  # The columns are `varchar(n)`, which count code points; `String.length/1`
+  # counts graphemes, so a decomposed accent would pass here and then be
+  # refused by the changeset instead of this field's own message.
+  defp codepoints(v), do: v |> String.codepoints() |> length()
 
   # The plan → record link is a uuid or null; anything else was either
   # silently dropped (a number) or stored as free text on the row (a string).
@@ -754,7 +759,7 @@ defmodule PhoenixKitCRM.ProjectApi do
       String.contains?(name, <<0>>) ->
         invalid("parties[#{idx}].name", "must not contain null bytes")
 
-      String.length(name) > 255 ->
+      codepoints(name) > 255 ->
         invalid("parties[#{idx}].name", "is required, at most 255 characters")
 
       is_binary(contact) and is_binary(staff) ->
