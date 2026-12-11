@@ -6,3 +6,8 @@
 - Supplier fixtures supply both timestamps. The membership check uses a single database existence query with the live-contact and case-insensitive name filters.
 
 Verification passed with `mix precommit` and all 1,094 tests against an isolated PostgreSQL database with catalogue V8 installed. The 10 supplier-contact tests also passed against the standalone CRM database.
+
+## Claude review (2026-12-11)
+
+- The contact form and contact page now have the test the company ones had: the pair saved from the form, shown on the page, a duplicate refused, an id without a source reported as a form error.
+- Left as recorded in `CLAUDE_REVIEW.md`: a rerun does not carry contacts added to the catalogue after the first import; a dry run does not report `claimed-by-other` (predates this PR); `lab2` as the placeholder.

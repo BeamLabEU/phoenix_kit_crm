@@ -61,6 +61,46 @@ defmodule PhoenixKitCRM.Web.ContactFormLiveTest do
     )
   end
 
+  # The contact half of V11: the company form's test has a twin here, because
+  # the two forms and the two pages carry their own copies of the markup.
+  test "the external reference is edited on the form and shown on the contact page",
+       %{conn: conn} do
+    {:ok, view, html} = live(conn, "/en/admin/crm/contacts/new")
+    assert html =~ "External reference"
+
+    view
+    |> form("form",
+      contact: %{name: "Mari Maasikas", external_source: "Lab2", external_id: "42"}
+    )
+    |> render_submit()
+
+    contact = Contacts.get_contact_by_external_ref("lab2", "42")
+    assert contact.name == "Mari Maasikas"
+
+    {:ok, _show, html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}")
+    assert html =~ "lab2: 42"
+
+    # A second contact with the same pair is refused on the form.
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/new")
+
+    html =
+      view
+      |> form("form", contact: %{name: "Copy", external_source: "lab2", external_id: "42"})
+      |> render_submit()
+
+    assert html =~ "already used by another record from this source"
+    assert Enum.count(Contacts.list_contacts(), &(&1.external_id == "42")) == 1
+
+    # An id without its source is said on the form, not raised by the CHECK.
+    html =
+      view
+      |> form("form", contact: %{name: "No source", external_source: "", external_id: "43"})
+      |> render_submit()
+
+    assert html =~ "can&#39;t be blank when an external id is set"
+    assert Contacts.get_contact_by_external_ref("lab2", "43") == nil
+  end
+
   test "submitting a blank name re-renders with a validation error", %{conn: conn} do
     {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/new")
 

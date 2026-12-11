@@ -4,8 +4,13 @@ defmodule PhoenixKitCRM.CSPInlineTagsTest do
   by nonce only (`script-src 'self' 'nonce-…'`): the module renders no inline `<style>` /
   `<script>` and no inline event handler (no nonce can cover an attribute; a `phx-` binding or
   a hook in the module's bundle does that work). An inline tag added later must carry the
-  page's nonce through a feature-detecting `PhoenixKitCRM.Web.CSP` helper; see AGENTS.md,
+  page's nonce, read with core's `PhoenixKitWeb.CSP.nonce/1`; see AGENTS.md,
   "Content-Security-Policy".
+
+  Core has had `PhoenixKitWeb.CSP` since 3.10.0 and this module's floor is above that
+  (`core_pin_conformance_test.exs` rejects 3.10.x), so a template calls it directly: the
+  feature-detecting `PhoenixKitCRM.Web.CSP` wrapper this lint used to demand answered a
+  floor of 3.5.0 and is not needed.
 
   Modelled on core's `test/phoenix_kit_web/csp_inline_tags_test.exs`.
   """
@@ -30,8 +35,9 @@ defmodule PhoenixKitCRM.CSPInlineTagsTest do
           do: "#{path}:#{number}"
 
     assert offenders == [],
-           "inline tags without a nonce (feature-detect `PhoenixKitWeb.CSP.nonce/1`, " <>
-             "see AGENTS.md, \"Content-Security-Policy\"):\n" <> Enum.join(offenders, "\n")
+           "inline tags without a nonce (`nonce={PhoenixKitWeb.CSP.nonce(:script)}`, or " <>
+             "`:style` on a <style>; see AGENTS.md, \"Content-Security-Policy\"):\n" <>
+             Enum.join(offenders, "\n")
   end
 
   defp allowed_opening?(opening) do
@@ -43,7 +49,7 @@ defmodule PhoenixKitCRM.CSPInlineTagsTest do
         case String.downcase(name) do
           "src" -> script?
           ":type" -> script? and value == "{Phoenix.LiveView.ColocatedHook}"
-          "nonce" -> value == "{PhoenixKitCRM.Web.CSP.nonce(:#{kind})}"
+          "nonce" -> value == "{PhoenixKitWeb.CSP.nonce(:#{kind})}"
           _ -> false
         end
 
@@ -54,12 +60,17 @@ defmodule PhoenixKitCRM.CSPInlineTagsTest do
 
   test "tag exemptions require the appropriate attribute and tag" do
     assert allowed_opening?(~s(<script src="/assets/app.js">))
-    assert allowed_opening?(~s[<style nonce={PhoenixKitCRM.Web.CSP.nonce(:style)}>])
+    assert allowed_opening?(~s[<style nonce={PhoenixKitWeb.CSP.nonce(:style)}>])
+    assert allowed_opening?(~s[<script nonce={PhoenixKitWeb.CSP.nonce(:script)}>])
     assert allowed_opening?(~s[<script :type={Phoenix.LiveView.ColocatedHook}>])
     refute allowed_opening?(~s(<style src="/assets/app.css">))
     refute allowed_opening?(~s(<script data-src="/assets/app.js">))
     refute allowed_opening?(~s(<script title="has src='/assets/app.js'">))
-    refute allowed_opening?(~s[<style nonce={PhoenixKitCRM.Web.CSP.nonce(:script)}>])
+    refute allowed_opening?(~s[<style nonce={PhoenixKitWeb.CSP.nonce(:script)}>])
+    refute allowed_opening?(~s[<script nonce={PhoenixKitWeb.CSP.nonce(:style)}>])
+    # A nonce from anywhere else is not the page's (a literal, an assign of the page's own).
+    refute allowed_opening?(~s[<script nonce="abc">])
+    refute allowed_opening?(~s[<script nonce={@nonce}>])
   end
 
   # `nonce={…}` is HEEx. In a plain string it is rendered as written, a literal attribute
@@ -69,7 +80,7 @@ defmodule PhoenixKitCRM.CSPInlineTagsTest do
       for path <- Path.wildcard("lib/**/*.ex"),
           lines = path |> File.read!() |> code_lines(),
           {line, number} <- lines,
-          line =~ "nonce={PhoenixKitCRM.Web.CSP",
+          line =~ "nonce={PhoenixKitWeb.CSP",
           not in_heex?(lines, number),
           do: "#{path}:#{number}"
 
@@ -88,25 +99,17 @@ defmodule PhoenixKitCRM.CSPInlineTagsTest do
     end
   end
 
-  # Only the helper names core's module: it is newer than the core floor, and a direct call
-  # anywhere else would not compile against the floor.
-  test "PhoenixKitWeb.CSP is called through the feature-detecting helper only" do
-    offenders =
-      for path <- Path.wildcard("lib/**/*.{ex,heex}"),
-          path != "lib/phoenix_kit_crm/web/csp.ex",
-          {line, number} <- path |> File.read!() |> code_lines(),
-          not (line =~ ~r/^\s*#/),
-          line =~ ~r/PhoenixKitWeb\.CSP\.[a-z_]+\(/ or
-            line =~ ~r/on_mount\(?\s*PhoenixKitWeb\.CSP\b/,
-          do: "#{path}:#{number}"
-
-    assert offenders == [], Enum.join(offenders, "\n")
+  # Templates call core's reader directly, so it has to be there: on the core this suite is
+  # compiled against, and (the pin test) on every core the requirement admits.
+  test "core's nonce reader exists" do
+    assert Code.ensure_loaded?(PhoenixKitWeb.CSP)
+    assert function_exported?(PhoenixKitWeb.CSP, :nonce, 1)
   end
 
   # The projects hub embeds the Client tab with `live_render/3`: a process of its own that
   # skips the live session's `on_mount`. The hub puts the nonces in the embed session, and
-  # `use PhoenixKitWeb, :live_view` carries core's `on_mount` that restores them (on a core
-  # that has nonce support). A view on bare `Phoenix.LiveView` would lose them.
+  # `use PhoenixKitWeb, :live_view` carries core's `on_mount` that restores them. A view on
+  # bare `Phoenix.LiveView` would lose them.
   test "the embedded Client tab gets core's live_view wiring" do
     source = File.read!("lib/phoenix_kit_crm/web/project_client_live.ex")
     assert source =~ ~r/^\s*use PhoenixKitWeb, :live_view\b/m

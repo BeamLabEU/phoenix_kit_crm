@@ -346,24 +346,23 @@ Repo-specific aliases: `mix test.setup` (`ecto.create` + `ecto.migrate` on
 The module works under a host policy that allows inline code by nonce only
 (`script-src 'self' 'nonce-…'`; core's `guides/content-security-policy.md`).
 Its own markup has no inline `<script>` / `<style>` and no inline event
-handler, so there is no `PhoenixKitCRM.Web.CSP` helper and the core floor is
-not raised for CSP. `test/csp_inline_tags_test.exs` scans the module's
-templates and registered bundles for common violations. Browser enforcement
-depends on the host's response headers and nonce propagation.
+handler. `test/csp_inline_tags_test.exs` scans the module's templates and
+registered bundles for common violations. Browser enforcement depends on the
+host's response headers and nonce propagation. Core's `PhoenixKitWeb.CSP`
+came with 3.10.0, below this module's floor, so it is called directly: there
+is no feature-detecting `PhoenixKitCRM.Web.CSP` wrapper, and none is needed.
 
 - **Bundle** (`priv/static/assets/phoenix_kit_crm.js`): creates no
   `<style>` / `<script>`, evaluates no strings. `CrmWhenWarnings` builds its
   warning lines with `innerHTML` from escaped text only (`esc/1`).
 - **Nested LiveView:** the projects hub embeds `Web.ProjectClientLive` with
-  `live_render`. It has `use PhoenixKitWeb, :live_view`, which on a core with
-  nonce support carries `on_mount PhoenixKitWeb.CSP`; the embedding page
-  passes the nonces in the session (`nested_session`). Keep both halves.
-- **Adding an inline tag:** add `lib/phoenix_kit_crm/web/csp.ex` (copy
-  `phoenix_kit_hello_world`'s: it feature-detects `PhoenixKitWeb.CSP`, which
-  is newer than the core floor) and write
-  `nonce={PhoenixKitCRM.Web.CSP.nonce(:style)}` on `<style>` or use `:script`
-  on `<script>`. For event handlers, use
-  a `phx-` binding or a hook in the bundle.
+  `live_render`. It has `use PhoenixKitWeb, :live_view`, which carries
+  `on_mount PhoenixKitWeb.CSP`; the embedding page passes the nonces in the
+  session (`nested_session`). Keep both halves.
+- **Adding an inline tag:** write `nonce={PhoenixKitWeb.CSP.nonce(:style)}`
+  on `<style>`, or `:script` on `<script>` — in a `~H` template, where the
+  lint accepts exactly that expression for the tag's own kind. For event
+  handlers, use a `phx-` binding or a hook in the bundle.
 
 ## Architecture
 
