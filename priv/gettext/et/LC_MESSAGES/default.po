@@ -11,26 +11,7 @@ msgstr ""
 "Language: et\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/phoenix_kit_crm/web/companies_live.ex:18
-#: lib/phoenix_kit_crm/web/company_form_live.ex:88
-#: lib/phoenix_kit_crm/web/company_form_live.ex:95
-#: lib/phoenix_kit_crm/web/company_show_live.ex:115
-#: lib/phoenix_kit_crm/web/comparison_live.ex:29
-#: lib/phoenix_kit_crm/web/contact_form_live.ex:89
-#: lib/phoenix_kit_crm/web/contact_form_live.ex:97
-#: lib/phoenix_kit_crm/web/contact_show_live.ex:87
-#: lib/phoenix_kit_crm/web/contacts_live.ex:18
-#: lib/phoenix_kit_crm/web/crm_live.ex:53
-#: lib/phoenix_kit_crm/web/list_form_live.ex:51
-#: lib/phoenix_kit_crm/web/list_form_live.ex:58
-#: lib/phoenix_kit_crm/web/list_import_live.ex:60
-#: lib/phoenix_kit_crm/web/list_members_live.ex:70
-#: lib/phoenix_kit_crm/web/lists_live.ex:23
-#: lib/phoenix_kit_crm/web/organizations_view.ex:57
-#: lib/phoenix_kit_crm/web/party_role_form_live.ex:75
-#: lib/phoenix_kit_crm/web/role_view.ex:35
-#: lib/phoenix_kit_crm/web/settings_live.ex:34
-#, elixir-autogen
+#: lib/phoenix_kit_crm.ex
 msgid "CRM"
 msgstr "CRM"
 
@@ -40,8 +21,7 @@ msgstr "CRM"
 msgid "Overview"
 msgstr "Ülevaade"
 
-#: lib/phoenix_kit_crm/web/organizations_view.ex:56
-#, elixir-autogen
+#: lib/phoenix_kit_crm.ex
 msgid "Organizations"
 msgstr "Organisatsioonid"
 
