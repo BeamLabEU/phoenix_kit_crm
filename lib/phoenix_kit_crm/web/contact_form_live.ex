@@ -81,8 +81,7 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
 
   # The admin header trail: `CRM / Contacts / New contact` for a new record,
   # `CRM / Contacts / <contact>` once it exists, the name linking to the
-  # contact's page and the tab reading "Edit <contact>" (`EditHeader`, which
-  # keeps the contact as a linked crumb on a core without `page_heading`).
+  # contact's page and the tab reading "Edit <contact>" (`EditHeader`).
   defp assign_header(socket, %Contact{uuid: nil}) do
     socket
     |> assign(:page_title, gettext("New contact"))

@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.23.0 - 2026-12-21
+
+### Changed
+
+- **Core pin raised to `>= 3.13.0 and < 4.0.0`.** The release is verified
+  against core 3.13.0, which is also what `mix.lock` resolves. Hosts on core
+  3.11 or 3.12 need to upgrade core first.
+- **Edit pages are named by their record.** The company, contact and list edit
+  pages show the record's name in the header bar, linked to its own page, and
+  the browser tab reads "Edit <name>"; the breadcrumb trail stops at the list.
+  The party-role edit page names the role in the header without a link (a role
+  has no page of its own). The titles come from core's
+  `PhoenixKitWeb.PageHeading`, so the wording and its translations match core's
+  own edit pages. The fallback kept for cores without `page_heading` (the record
+  as the last crumb, titled "Edit") is gone with the raised floor.
+
 ## 0.22.0 - 2026-12-06
 
 ### Added

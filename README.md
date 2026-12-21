@@ -26,7 +26,7 @@ Add to the parent PhoenixKit app's `mix.exs`:
 {:phoenix_kit_crm, path: "../phoenix_kit_crm"}
 
 # or, once published
-{:phoenix_kit_crm, "~> 0.20"}
+{:phoenix_kit_crm, "~> 0.23"}
 ```
 
 Then `mix deps.get`. The module appears in **Admin > Modules** and the
@@ -104,7 +104,7 @@ Search for and select the first active manager explicitly. The company's email
 becomes a contact address; it may be shared with another account and never
 grants management by matching that account. Managers enter the organization
 from core's account menu and manage invitations in its account settings. The
-option needs core 3.5.0 or newer, below this package's 3.11.0 floor, so it
+option needs core 3.5.0 or newer, below this package's 3.13.0 floor, so it
 is always compiled in. It stays hidden for anyone who is not an administrator of
 their own account, and when organization accounts are switched off.
 

@@ -43,8 +43,7 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
   # The admin header trail: `CRM / Lists / New list` for a new list,
   # `CRM / Lists / <list>` once it exists, the tab reading "Edit <list>". A
   # list's own page is its Members page, so that is where the name links
-  # (`EditHeader`, which keeps the list as a linked crumb on a core without
-  # `page_heading`).
+  # (`EditHeader`).
   defp assign_header(socket, %ContactList{uuid: nil}) do
     socket
     |> assign(:page_title, gettext("New list"))

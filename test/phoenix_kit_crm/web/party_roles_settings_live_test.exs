@@ -6,7 +6,6 @@ defmodule PhoenixKitCRM.Web.PartyRolesSettingsLiveTest do
   use PhoenixKitCRM.LiveCase
 
   alias PhoenixKitCRM.{Companies, PartyRoles, PartyRoleTypes, Paths}
-  alias PhoenixKitCRM.Web.EditHeader
 
   @list "/en/admin/crm/settings?tab=party-roles"
   @new "/en/admin/crm/settings/party-roles/new"
@@ -143,19 +142,15 @@ defmodule PhoenixKitCRM.Web.PartyRolesSettingsLiveTest do
       carrier = carrier!()
       {:ok, view, _html} = live(conn, "/en/admin/crm/settings/party-roles/#{carrier.uuid}/edit")
 
-      # A role has no page of its own: no link and no crumb on any core, and
-      # the tab names it on both.
+      # A role has no page of its own: the heading names it without a link,
+      # and there is no crumb for it.
       assert has_element?(view, "#test-page-title", "Edit Carrier")
       refute has_element?(view, "a#test-page-heading")
       refute has_element?(view, "#test-page-crumbs", "Carrier")
 
       assert has_element?(view, "#test-page-crumbs a", "Party roles")
 
-      if EditHeader.supported?() do
-        assert has_element?(view, "span#test-page-heading", "Carrier")
-      else
-        refute has_element?(view, "#test-page-heading")
-      end
+      assert has_element?(view, "span#test-page-heading", "Carrier")
     end
 
     test "clearing a custom role's name is refused on save", %{conn: conn} do

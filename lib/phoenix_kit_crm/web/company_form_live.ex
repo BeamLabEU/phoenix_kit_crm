@@ -80,8 +80,7 @@ defmodule PhoenixKitCRM.Web.CompanyFormLive do
 
   # The admin header trail: `CRM / Companies / New company` for a new record,
   # `CRM / Companies / <company>` once it exists, the name linking to the
-  # company's page and the tab reading "Edit <company>" (`EditHeader`, which
-  # keeps the company as a linked crumb on a core without `page_heading`).
+  # company's page and the tab reading "Edit <company>" (`EditHeader`).
   defp assign_header(socket, %Company{uuid: nil}) do
     socket
     |> assign(:page_title, gettext("New company"))

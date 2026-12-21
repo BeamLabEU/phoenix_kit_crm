@@ -1,7 +1,7 @@
 defmodule PhoenixKitCRM.MixProject do
   use Mix.Project
 
-  @version "0.22.0"
+  @version "0.23.0"
   @source_url "https://github.com/BeamLabEU/phoenix_kit_crm"
 
   def project do
@@ -73,16 +73,17 @@ defmodule PhoenixKitCRM.MixProject do
       # PhoenixKit provides the Module behaviour, Settings API, RepoHelper,
       # Dashboard tabs, and the admin layout this module renders into.
       #
-      # Floor 3.11.0, the core this release is verified against. It carries
+      # Floor 3.13.0, the core this release is verified against. It carries
       # everything this module builds on: `PhoenixKitWeb.Actor`,
       # `PhoenixKit.Activity.log/3`, `Storage.ResourceFolders`,
       # `PhoenixKitWeb.Attachments`, `Users.ViewPrefs` with
       # `PhoenixKitWeb.TableColumns`, the `file_references/0` and
       # `expected_schema/0` callbacks, and the Settings overview that lists
-      # and searches the CRM settings tab through its `metadata`.
+      # and searches the CRM settings tab through its `metadata`, and
+      # `PhoenixKitWeb.PageHeading`, which names an edit page by its record.
       # Patch-precise floor in the compound form, so the ceiling stays open
       # through every core 3.x (see test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.11.0 and < 4.0.0"),
+      pk_dep(:phoenix_kit, ">= 3.13.0 and < 4.0.0"),
 
       # mdex_native (pulled in transitively through phoenix_kit's mdex dep)
       # builds from source when MDEX_NATIVE_BUILD=1 is set in the

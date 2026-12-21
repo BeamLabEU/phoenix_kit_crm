@@ -12,19 +12,20 @@ defmodule PhoenixKitCRM.CorePinConformanceTest do
   outright, with no degraded mode. Nothing else in this repo's own test run
   would notice, which is why the check is a test rather than a convention.
 
-  The requirement is `>= 3.11.0 and < 4.0.0`. The floor is the core this
+  The requirement is `>= 3.13.0 and < 4.0.0`. The floor is the core this
   release is verified against; it carries everything this module builds on:
   the shared toolkits (`PhoenixKitWeb.Actor`, `Activity.log/3`,
   `Storage.ResourceFolders`, `PhoenixKitWeb.Attachments`, `Users.ViewPrefs`),
   the `file_references/0` and `expected_schema/0` callbacks, and the Settings
-  overview that reads the settings tab's `metadata`. The ceiling is open
+  overview that reads the settings tab's `metadata`, and
+  `PhoenixKitWeb.PageHeading` for the edit pages' header. The ceiling is open
   through every core 3.x.
   """
 
-  @must_admit ["3.11.0", "3.11.1", "3.12.0", "3.99.9"]
-  @must_reject ["1.7.236", "2.0.0", "2.99.4", "3.0.0", "3.5.0", "3.10.0", "3.10.9", "4.0.0"]
+  @must_admit ["3.13.0", "3.13.1", "3.14.0", "3.99.9"]
+  @must_reject ["1.7.236", "2.0.0", "3.5.0", "3.10.0", "3.11.0", "3.12.0", "3.12.9", "4.0.0"]
 
-  test "the :phoenix_kit requirement admits every core >= 3.11.0 minor and nothing else" do
+  test "the :phoenix_kit requirement admits every core >= 3.13.0 minor and nothing else" do
     requirement = core_requirement()
 
     assert match?({:ok, _parsed}, Version.parse_requirement(requirement)),
@@ -35,7 +36,7 @@ defmodule PhoenixKitCRM.CorePinConformanceTest do
              "`:phoenix_kit` requirement #{inspect(requirement)} rejects core #{version}. " <>
                "A pin that excludes a core minor breaks `mix deps.get` for every host " <>
                "running this module alongside that core. Keep the floor patch-precise " <>
-               "and the ceiling open (`>= 3.11.0 and < 4.0.0`), never a three-segment `~>`."
+               "and the ceiling open (`>= 3.13.0 and < 4.0.0`), never a three-segment `~>`."
     end
 
     for version <- @must_reject do

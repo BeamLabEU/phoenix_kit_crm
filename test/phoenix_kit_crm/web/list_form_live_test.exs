@@ -2,7 +2,6 @@ defmodule PhoenixKitCRM.Web.ListFormLiveTest do
   use PhoenixKitCRM.LiveCase
 
   alias PhoenixKitCRM.Lists
-  alias PhoenixKitCRM.Web.EditHeader
 
   setup %{conn: conn} do
     scope = fake_scope()
@@ -48,16 +47,9 @@ defmodule PhoenixKitCRM.Web.ListFormLiveTest do
     assert has_element?(view, "#test-page-crumbs a[href='#{admin()}/crm/lists']", "Lists")
     members = "[href='#{admin()}/crm/lists/#{list.uuid}/members']"
 
-    # A core without `page_heading` keeps the list as the last crumb (`EditHeader`).
-    if EditHeader.supported?() do
-      refute has_element?(view, "#test-page-crumbs a", "Beta Testers")
-      assert has_element?(view, "#test-page-title", "Edit Beta Testers")
-      assert has_element?(view, "a#test-page-heading" <> members, "Beta Testers")
-    else
-      assert has_element?(view, "#test-page-crumbs a" <> members, "Beta Testers")
-      assert has_element?(view, "#test-page-title", "Edit")
-      refute has_element?(view, "#test-page-heading")
-    end
+    refute has_element?(view, "#test-page-crumbs a", "Beta Testers")
+    assert has_element?(view, "#test-page-title", "Edit Beta Testers")
+    assert has_element?(view, "a#test-page-heading" <> members, "Beta Testers")
   end
 
   test "editing a list updates it", %{conn: conn} do

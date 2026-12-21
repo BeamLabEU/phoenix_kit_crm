@@ -864,7 +864,6 @@ msgstr "Korduv failis"
 #: lib/phoenix_kit_crm/web/companies_live.ex:476
 #: lib/phoenix_kit_crm/web/contact_show_live.ex:410
 #: lib/phoenix_kit_crm/web/contacts_live.ex:475
-#: lib/phoenix_kit_crm/web/edit_header.ex:84
 #: lib/phoenix_kit_crm/web/interactions_component.ex:2257
 #: lib/phoenix_kit_crm/web/lists_live.ex:213
 #: lib/phoenix_kit_crm/web/settings_live.ex:349
@@ -3016,17 +3015,6 @@ msgstr "Loon..."
 #, elixir-autogen, elixir-format
 msgid "Delete this role? This cannot be undone."
 msgstr "Kas kustutada see roll? Seda ei saa tagasi võtta."
-
-#: lib/phoenix_kit_crm/web/edit_header.ex:66
-#: lib/phoenix_kit_crm/web/edit_header.ex:75
-#, elixir-autogen, elixir-format
-msgid "Edit %{name}"
-msgstr "Muuda %{name}"
-
-#: lib/phoenix_kit_crm/web/edit_header.ex:97
-#, elixir-autogen, elixir-format
-msgid "Untitled"
-msgstr "Nimetu"
 
 #: lib/phoenix_kit_crm/web/settings_live.ex:312
 #, elixir-autogen, elixir-format

@@ -17,11 +17,11 @@ discovers it by adding the package to `deps` — no other config. The one option
 Orders tab (a module exporting `orders_for_contact/1`, returning maps with
 `:number`, `:path`, `:inserted_at`); unset, the tab is hidden.
 
-- **Depends on:** `phoenix_kit` `>= 3.11.0 and < 4.0.0` (Hex — 3.11.0 is
+- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex — 3.13.0 is
   the core this release is verified against; it carries `PhoenixKitWeb.Actor`,
   `Activity.log/3`, `ResourceFolders`, `PhoenixKitWeb.Attachments`,
-  `Users.ViewPrefs` and the Settings overview that reads the settings tab's
-  `metadata`; the compound form keeps the ceiling open across every core
+  `Users.ViewPrefs`, the Settings overview that reads the settings tab's
+  `metadata`, and `PhoenixKitWeb.PageHeading`; the compound form keeps the ceiling open across every core
   3.x), `phoenix_kit_comments` `~> 0.5` (hard — the contact and company
   profiles `use PhoenixKitComments.Embed` at compile time, so the dep cannot
   be optional; the Comments *tab* is still
@@ -136,12 +136,11 @@ Repo-specific aliases: `mix test.setup` (`ecto.create` + `ecto.migrate` on
 - **An edit page is named by its record** (`Web.EditHeader.assign_edit/4`,
   called from `handle_params/3` — core clears `page_heading` on every later
   `handle_params`): the header shows the name, linked to the record's page,
-  the tab reads "Edit <name>", and the trail stops at the list. That needs
-  core's `page_heading`, which is newer than the floor; on a core without it
-  the helper keeps the record as the last, linked crumb with the title
-  "Edit", because Cancel goes to the list and the crumb is then the page's
-  only link to the record. Drop the fallback when the floor passes the core
-  release that carries `PhoenixKitWeb.PageHeading`.
+  the tab reads "Edit <name>", and the trail stops at the list. The titles
+  come from core's `PhoenixKitWeb.PageHeading.assign_edit/3` (core's wording
+  and translations); the helper picks the first non-blank name candidate and
+  assigns the crumbs. A record with no page of its own (a party role) passes
+  no path, so its heading is plain text.
 - **Gettext:** own backend `PhoenixKitCRM.Gettext` over `priv/gettext`
   (en, et, ru). Modules add `use Gettext, backend: PhoenixKitCRM.Gettext`
   *after* the LiveView macro. Every tab carries
@@ -448,7 +447,7 @@ still made, and the conflict modal (`account_locked`) and the flash say so.
 
 **Managed mirrors.** `ManagedMirror` offers the explicit creation option through
 core's managed-organization API, which every core since 3.5.0 ships (the
-floor is 3.11.0). The signed-session actor and required first manager go to
+floor is 3.13.0). The signed-session actor and required first manager go to
 core's authorized lifecycle; a bare Scope/User or an email match grants no access. The company row
 is locked and re-read before creation to avoid orphaning a concurrent mirror.
 `Mirror.field_map/2` maps managed company email to `contact_email`; comparisons,
