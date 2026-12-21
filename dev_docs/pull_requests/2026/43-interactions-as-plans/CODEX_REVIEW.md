@@ -64,4 +64,4 @@ Known boundaries remain: a new API plan without a start defaults to now;
 task serialization still calls the optional projects bridge per task; the
 CRM suite does not boot a complete host with the actual projects package.
 
-Validation and review scope: [pre-live report](../../../reports/2026-10-23-prelive-review.md).
+Validation and review scope: [pre-live report](../../../reviews/2026-10-23-prelive/CODEX_REVIEW.md).

@@ -1085,7 +1085,7 @@ one-time backfill task migrates catalogue suppliers into CRM. Requires
   `Company`, `CompanyMembership`, `Contact`, `Interaction`, `InteractionParty`,
   `UserRoleViewConfig`, `PartyRole`) — a no-op unless the host app configures
   `:phoenix_kit, :prefix`. A conformance test enforces it repo-wide.
-- `dev_docs/design/crm_v2_parties_suppliers_clients.md` — the design spec this
+- `dev_docs/plans/2026-07-12-crm-v2-parties-suppliers-clients.md` — the design spec this
   release implements Phases 1 and 3 of (Phase 2's catalogue-side resolver and
   Phase 4's client/warehouse seam are future work).
 

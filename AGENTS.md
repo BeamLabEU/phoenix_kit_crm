@@ -685,7 +685,7 @@ for s in 0 1 2 3 17 42 99 999; do mix test --seed $s; done
 
 Feature behaviour is documented in `@moduledoc`s; the design records behind
 the party-role vocabulary, the interaction tracker and the suppliers/clients
-model live under `dev_docs/design/` and `dev_docs/research/`.
+model, and the market research behind them, live under `dev_docs/plans/`.
 
 ### Meetings on a project (V8, 2026-10-05)
 
@@ -759,4 +759,31 @@ publish has succeeded.
 
 - Commit messages start with an action verb (`Add`, `Update`, `Fix`, `Remove`, `Merge`).
 - Version bumps and CHANGELOG entries land with the release commit on upstream, not in feature PRs.
-- Review files live in `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md`, one file per reviewing agent, never edited by another agent; `FOLLOW_UP.md` records how each finding was resolved. Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+- **PR reviews:** `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` (`CLAUDE_REVIEW.md` for Claude); `FOLLOW_UP.md` in the same folder records how each finding was resolved. Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+- **Every other review and note** (a release review, a review of direct commits, a handoff, a plan): see "dev_docs" below. `dev_docs/pull_requests/` holds pull requests only.
+
+## dev_docs
+
+Notes for people and agents working on this repository; the same rules as
+core's (`phoenix_kit/AGENTS.md`, "dev_docs"). `dev_docs/README.md` has the
+same table with more words.
+
+| What you are writing | Where it goes |
+|---|---|
+| A review of one pull request | `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` |
+| A release review (everything since the last release, before the next) | `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md` |
+| Any other review (direct commits, a batch of merges, a topic, a week) | `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md` |
+| A handoff, or a bug report or spec sent to or by core, a host or a module | `dev_docs/handoffs/{YYYY-MM-DD}-{topic}.md` |
+| The design of a change (and the research behind it) | `dev_docs/plans/{YYYY-MM-DD}-{topic}.md` |
+| The diagnosis of one bug | `dev_docs/investigations/{YYYY-MM-DD}-{topic}.md` |
+| A pattern checked across the codebase | `dev_docs/audits/{YYYY-MM-DD}-{topic}-audit.md` |
+
+- ⚠️ **`dev_docs/pull_requests/` holds pull requests only.** Every folder in it starts with a real PR number, one folder per PR (its slug from the PR's title). A review of anything that is not one PR goes to `release_reviews/` or `reviews/`. A review of several PRs at once writes one file per PR there and its summary in `reviews/`.
+- **Only `pull_requests/` has a `{year}/` level.** `release_reviews/` is by version (`0.23.0`), `reviews/` by the day of the review and a topic (`2026-10-23-prelive`).
+- **A release review is filed under the version it is for**, not under a date. The folder is made when the first review is written, and is used by every agent reviewing that release.
+- **Each agent writes its own file** (`CLAUDE_REVIEW.md`, `CODEX_REVIEW.md`, `GROK_REVIEW.md`, …) and never edits another agent's. A second review of the same thing by the same agent is a new section in its own file, or a file with the date in its name (`CLAUDE_REVIEW_2026-07-31.md`). `FOLLOW_UP.md` is shared.
+- **A review is written to its file, not only said in the chat.** A review that fixed things names the commits.
+- **File names are dated and hyphenated** (`2026-07-12-crm-v2-parties-suppliers-clients.md`), never underscored.
+- **Nothing is kept directly in `dev_docs/`** except `README.md`. A note that fits no folder is a handoff.
+- **Moving a document:** `git mv` it, then fix the links to it (`git grep` the old path: plans, handoffs, other reviews, `CHANGELOG.md`, and comments in `lib/` and `test/` cite these paths).
+- ⚠️ **`dev_docs/` is never published.** The Hex package is `package/0`'s `files` list; a document a host application needs goes into `README.md` or a moduledoc, never into `dev_docs/`.

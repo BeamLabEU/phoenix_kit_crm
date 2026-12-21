@@ -12,15 +12,15 @@ Seven confirmed defects fixed:
 
 | Severity | Behavior corrected | Review |
 | --- | --- | --- |
-| HIGH | API filters and plan ordering now precede the result limit | [#43](../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
-| HIGH | Polling cursor precedes the read, retaining racing updates | [#43](../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
-| MEDIUM | Calendar overlap is checked before capping results | [#43](../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
-| MEDIUM | Explicit blank/null status returns validation errors | [#43](../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
-| MEDIUM | Reinstated plans record planning and notify existing parties | [#43](../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
-| MEDIUM | Contact recipient lookup honors its schema prefix | [#43](../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
-| MEDIUM | Orders bridge exits no longer crash the contact profile | [#45](../pull_requests/2026/45-orders-bridge-config/CODEX_REVIEW.md) |
+| HIGH | API filters and plan ordering now precede the result limit | [#43](../../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
+| HIGH | Polling cursor precedes the read, retaining racing updates | [#43](../../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
+| MEDIUM | Calendar overlap is checked before capping results | [#43](../../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
+| MEDIUM | Explicit blank/null status returns validation errors | [#43](../../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
+| MEDIUM | Reinstated plans record planning and notify existing parties | [#43](../../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
+| MEDIUM | Contact recipient lookup honors its schema prefix | [#43](../../pull_requests/2026/43-interactions-as-plans/CODEX_REVIEW.md) |
+| MEDIUM | Orders bridge exits no longer crash the contact profile | [#45](../../pull_requests/2026/45-orders-bridge-config/CODEX_REVIEW.md) |
 
-No additional confirmed defect in [#44 and the subsequent party-role changes](../pull_requests/2026/44-gettext-split-backend/CODEX_REVIEW.md).
+No additional confirmed defect in [#44 and the subsequent party-role changes](../../pull_requests/2026/44-gettext-split-backend/CODEX_REVIEW.md).
 Added seven regression tests, including coverage of the existing API ledger
 guard with logged time and with an unreadable ledger.
 

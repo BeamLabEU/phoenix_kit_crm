@@ -1,140 +1,129 @@
-# Code Review — PR #7
+# Claude Review — PR #7
 
-**Reviewer:** Claude Opus 4.7 (xhigh effort, 5 finder angles + sweep)
-**Verdict:** **Request changes** — one priority collision is a real bug; the rest are quality/maintenance issues.
+**Reviewer:** Claude Opus 4.7 (1M context, review using `elixir:phoenix-thinking`)
+**PR:** [Localize CRM admin pages and reorder settings tab](https://github.com/BeamLabEU/phoenix_kit_crm/pull/7) — **MERGED 2026-05-25**
+**Author:** @timujinne
+**Branch:** `feature/crm-pages-i18n`
+**Tip commit:** `3cbb889` — *"Address PR #7 review feedback"* (merge `38de7f6`)
+**Date:** 2026-05-25
 
-The diff is technically sound — `mix compile` is clean, 81 tests pass, the double-`use Gettext` correctly shadows the host backend so all `gettext/1` macros in the four touched LiveViews resolve to `PhoenixKitCRM.Gettext`. Translations are present in en/ru/et with correct plural forms (ru `nplurals=3`, et `nplurals=2`). But the new tab priority collides with another sibling module that the upstream repo can't see locally, and the localization catalogue has a few drift issues worth fixing before merge.
+## Verdict
 
----
+**Approve as merged. No correctness bugs. One maintainability gap fixed in-tree during this review; the rest are intentional/by-design and recorded below.**
 
-## Issues
+This PR finishes the per-module i18n migration started in PR #5. PR #5 moved the *sidebar tab labels* and the column-modal/cell-format strings onto the package's own `PhoenixKitCRM.Gettext` backend; PR #7 does the same for the remaining **page-body** strings — `crm_live.ex`, `settings_live.ex`, and the flash messages injected by the `ColumnManagement` macro. After this PR there are **zero** references to the host's `PhoenixKitWeb.Gettext` backend left in `lib/`. The package now owns 100% of its translatable strings, which is the only sustainable model for a publishable module.
 
-### 1. ⛔ **Priority `927` collides with `phoenix_kit_ecommerce`'s settings tab**
+The mechanical shape is right: every consumer adopts the modern Gettext 1.0 idiom `use Gettext, backend: PhoenixKitCRM.Gettext` + the bare `gettext("…")` macro, replacing the verbose `Gettext.gettext(PhoenixKitWeb.Gettext, "…")` long-form calls. `ru`/`et`/`en` catalogues are filled for the new msgids.
 
-**File:** `lib/phoenix_kit_crm.ex:155`
+## What changed
 
-```elixir
-priority: 927,
-```
-
-`phoenix_kit_ecommerce/lib/phoenix_kit_ecommerce.ex:279` already uses `priority: 927` for `:admin_settings_shop` (label `"E-Commerce"`, also `parent: :admin_settings`). Any host app that installs both modules will see non-deterministic ordering of the two tabs in the settings sidebar (the tie-break depends on `Dashboard.Registry` insertion order).
-
-**Full neighborhood, sorted:**
-
-| Priority | Module |
+| File | Change |
 |---|---|
-| 920 | Referrals |
-| 921 | Publishing |
-| 923 | Customer Support |
-| 925 | Emails |
-| 926 | Billing |
-| **927** | **E-Commerce (existing)** |
-| **927** | **CRM (this PR) ⚠️** |
-| 928 | Languages |
-| 929 | Legal |
-| 930 | SEO |
-| 931 | Sitemap |
-| 932 | Maintenance |
-| 933 | Media |
+| `lib/phoenix_kit_crm.ex` | CRM tab `priority: 650 → 924` (the "reorder settings tab" part). Config value only — see Note 3 |
+| `lib/phoenix_kit_crm/web/crm_live.ex` | `use Gettext, backend: PhoenixKitCRM.Gettext` added. `"CRM"`, `"Enabled"`, `"Disabled"` wrapped in `gettext()` |
+| `lib/phoenix_kit_crm/web/settings_live.ex` | `use Gettext, backend: PhoenixKitCRM.Gettext` added. All `Gettext.gettext(PhoenixKitWeb.Gettext, "…")` long-form calls (page title, flash messages, headings, helper text) converted to the short `gettext("…")` macro. Net −40-ish lines of boilerplate |
+| `lib/phoenix_kit_crm/web/organizations_view.ex` | `use Gettext, backend: PhoenixKitCRM.Gettext` added (required by the `ColumnManagement` flash messages — see Note 1) |
+| `lib/phoenix_kit_crm/web/role_view.ex` | `use Gettext, backend: PhoenixKitCRM.Gettext` added (same reason) |
+| `lib/phoenix_kit_crm/web/column_management.ex` | Macro-injected flash strings `"Columns updated"` / `"Failed to save columns"` wrapped in `gettext()` |
+| `priv/gettext/default.pot` + `priv/gettext/{en,ru,et}/LC_MESSAGES/default.po` | New msgids for the page-body strings, extracted from the call sites above; `ru`/`et`/`en` translated |
 
-**Suggested fix:** Use `924` (free slot between Customer Support 923 and Emails 925) — still satisfies the original "near Emails/Legal" intent.
+PR description matches the diff.
 
 ---
 
-### 2. ⚠️ **Russian "Enabled" / "Disabled" use masculine adjectival form**
+## Changes made during this review
 
-**File:** `priv/gettext/ru/LC_MESSAGES/default.po:224, 234`
+### ✅ FIXED — `ColumnManagement` macro's undocumented `use Gettext` requirement
 
-```
-msgid "Enabled"
-msgstr "Включён"
+**File:** `lib/phoenix_kit_crm/web/column_management.ex`
 
-msgid "Disabled"
-msgstr "Отключён"
-```
-
-`Включён` / `Отключён` are masculine short adjectives — fine for the badge sitting next to "CRM" today (CRM is conventionally masculine in Russian), but the same msgid is shared across the backend. If a future caller renders the badge for a feminine subject (e.g. "роль", "функция", "система"), it will read grammatically wrong.
-
-**Suggested fix:** Use the neuter / status forms which work for any subject:
-```
-msgstr "Включено"
-msgstr "Отключено"
-```
-
----
-
-### 3. 🟡 **`column_management.ex` could use the `gettext/1` macro instead of `Gettext.gettext/2`**
-
-**File:** `lib/phoenix_kit_crm/web/column_management.ex:106, 114`
+The `__using__/1` macro injects flash messages that call the bare `gettext/1` macro:
 
 ```elixir
-|> Phoenix.LiveView.put_flash(
-  :info,
-  Gettext.gettext(PhoenixKitCRM.Gettext, "Columns updated")
-)
+|> Phoenix.LiveView.put_flash(:info, gettext("Columns updated"))
+# ...
+|> Phoenix.LiveView.put_flash(:error, gettext("Failed to save columns"))
 ```
 
-The fully-qualified `Gettext.gettext/2` is a runtime function — `mix gettext.extract` cannot see it, which is why these two msgids had to be added to `priv/gettext/default.pot` by hand. **However**, both modules that `use PhoenixKitCRM.Web.ColumnManagement` (`role_view.ex:9`, `organizations_view.ex:13`) now declare `use Gettext, backend: PhoenixKitCRM.Gettext` themselves, so when the macro expands inside them, a plain `gettext("Columns updated")` resolves to `PhoenixKitCRM.Gettext` at compile-time *and* gets picked up automatically by extraction.
+Everything else the macro injects is fully qualified (`Phoenix.Component.assign`, `Phoenix.LiveView.put_flash`, aliased `ColumnConfig`), but `gettext/1` is **not** — it resolves in the *host* LiveView's scope. That means every host that `use`s `ColumnManagement` must also `use Gettext, backend: PhoenixKitCRM.Gettext`, or the host fails to compile with `undefined function gettext/1`.
 
-**Suggested fix:** Replace the two `Gettext.gettext(PhoenixKitCRM.Gettext, ...)` calls with `gettext(...)`, then re-run `mix gettext.extract`; remove the manual entries from `default.pot`. This eliminates the maintenance gotcha where a future contributor adds a third flash and forgets to hand-maintain the .pot.
+Both current hosts (`organizations_view.ex`, `role_view.ex`) were updated in this PR, so there is **no live bug** — and the failure mode is a loud compile error, not a silent runtime fault. But the macro's `@moduledoc` "The host LV must:" contract did not list this new requirement, so a future host would hit the wall.
 
----
+**Why not just fully-qualify the call?** Because `mix gettext.extract` only sees the `gettext()` *macro* form — the long-form `Gettext.gettext(PhoenixKitCRM.Gettext, "…")` would drop these strings out of `default.pot` (the exact failure documented in PR #5's review, issues 1 & 3). Keeping the macro form is correct; the right fix is to document the host requirement, matching this module's existing "host LV must" contract style.
 
-### 4. 🟡 **`priv/gettext/default.pot` doc-block is now stale**
+**Fix applied:** added the requirement to the moduledoc:
 
-**File:** `priv/gettext/default.pot:5-12`
-
-The preamble still says:
-
-> Two groups of msgids are maintained manually (NOT auto-extracted):
-> 1. Tab labels — plain strings in `Tab.new!(label: ...)`.
-> 2. Column labels — string literals stored in module attributes
-
-This is now untrue:
-- The `"CRM"` and `"Organizations"` msgids (still listed under the `## Tab labels (manually maintained …)` section header at line 23) are now also produced by `gettext("CRM")` / `gettext("Organizations")` in `crm_live.ex` and `organizations_view.ex`, so the .pot entries carry `#, elixir-autogen` and line refs. They are no longer manually maintained.
-- A *third* group of manually-maintained msgids now exists: the `column_management.ex` flash messages ("Columns updated", "Failed to save columns"), which sit at lines 222–228 in the middle of the alphabetic autogen block, without `#, elixir-autogen`.
-
-Two options:
-- (Preferred) Adopt fix #3 above to eliminate the third manual group entirely, then refresh the doc-block.
-- Otherwise rewrite the doc block to: "Three groups… 3. Flash messages emitted from macros via `Gettext.gettext/2`" and move the two new entries up next to the column-config block at lines 41-75, away from the autogen interleave.
-
----
-
-### 5. 🟡 **Latent fragility: tab-label "CRM" depends on macro-site existence**
-
-**File:** `priv/gettext/default.pot:24-28`
-
-The tab label `Tab.new!(label: "CRM", …)` in `phoenix_kit_crm.ex` is a plain string — not extracted. The msgid `"CRM"` survives in the catalogue today because of the *macro* call `gettext("CRM")` in `crm_live.ex:17`/`:38`. If a future refactor renames/removes those two macro sites, `mix gettext.extract` will drop the `"CRM"` msgid (the entry now has `#, elixir-autogen`), and the sidebar tab label loses its translation.
-
-**Suggested fix:** Add an explicit manual entry without `#, elixir-autogen` for `"CRM"` (and `"Organizations"`, `"Overview"`) under the `## Tab labels` header — mirroring how `priv/gettext/default.pot:30-32` already does for `"Overview"`. Then either lock the manual ones with `#~|` style or keep them deduplicated.
-
----
-
-### 6. ℹ️ **`status_badge` strings stay English regardless of locale (upstream, out of scope)**
-
-**File:** `lib/phoenix_kit_crm/web/role_view.ex:181-187`, `lib/phoenix_kit_crm/web/organizations_view.ex:180-187`
-
-```elixir
-defp crm_status_html(true), do: ~H|<.status_badge status="active" size={:sm} />|
-defp crm_status_html(_),    do: ~H|<.status_badge status="inactive" size={:sm} />|
+```
+  * `use Gettext, backend: PhoenixKitCRM.Gettext` — the injected flash
+    messages call the bare `gettext/1` macro, so the backend must be in the
+    host's scope. (It is kept as a macro rather than a fully-qualified
+    `Gettext.gettext/2` call so `mix gettext.extract` can pick the strings up.)
 ```
 
-`PhoenixKitWeb.Components.Core.Badge.status_label/1` does `String.replace("_", " ") |> String.capitalize()` — no `gettext`. The rendered "Active"/"Inactive" stays English in ru/et locales. **Out of scope for this PR** (fix belongs upstream in `phoenix_kit`), just flagging for a follow-up issue.
+Recompiled with `mix compile --warnings-as-errors` → clean (exit 0).
 
 ---
 
-### 7. ℹ️ **No CHANGELOG entry / version bump**
+## Notes (intentional / by-design — no change needed)
 
-**Files:** `mix.exs`, `CHANGELOG.md`
+### 1. 🟢 `use Gettext` added to the two `ColumnManagement` hosts
 
-`mix.exs` still pins `@version "0.2.2"` (set by PR #5). `CHANGELOG.md` `[0.2.2]` entry describes ColumnModal/CellFormat strings only — it doesn't mention the LiveView backend swap, the new `column_management.ex` flashes, or the settings-tab priority change. Per project convention (`Prepare 0.2.1 release`, `Prepare 0.2.2 release` commits), this PR should bump to `0.2.3` with a new entry. Not a blocker if you batch the bump into a separate release PR — but worth deciding before merge.
+`organizations_view.ex` and `role_view.ex` each gained `use Gettext, backend: PhoenixKitCRM.Gettext`. At first glance these LVs don't appear to call `gettext()` directly — the reason they need it is the macro-injected flashes above. Correct and necessary. Recorded so it doesn't read as a stray addition.
+
+### 2. 🟢 `mix gettext.extract --check-up-to-date` reports `default.pot` "out of date" — **by design**
+
+Running the check fails:
+
+```
+** (Mix) mix gettext.extract failed due to --check-up-to-date.
+The following POT files were not extracted or are out of date:
+  * priv/gettext/default.pot
+```
+
+This is **intentional and documented in the pot header itself**. The maintainers deliberately strip the `#: <source-ref>` lines and the `#, elixir-autogen` flag from the `"CRM"` / `"Organizations"` tab-label entries so those msgids survive even if the `gettext()` call sites are removed. The pot header says verbatim:
+
+> the `elixir-autogen` flag is intentionally stripped on `"CRM"` and `"Organizations"` so the entries survive even if the `gettext("CRM")` / `gettext("Organizations")` macro call sites in `crm_live.ex` / `organizations_view.ex` are ever removed. If you re-run `mix gettext.extract` it will re-add the flag and line refs — strip them again to keep the tab-label fallback durable.
+
+Confirmed: the *only* drift a fresh `mix gettext.extract` produces is re-adding source refs + the autogen flag to `"CRM"` (now genuinely referenced from `crm_live.ex:17`/`:38` after this PR) and `"Organizations"` (`organizations_view.ex:79`) — i.e. exactly the lines the header tells you to strip again. No msgid is missing, none is orphaned.
+
+**Implication for CI:** if a `mix gettext.extract --check-up-to-date` gate is ever added, these two manually-maintained entries will trip it. The convention needs either a `# no-extract` style carve-out or an exclusion in the gate. Flagging for whoever owns CI; not actionable in this PR.
+
+### 3. 🟢 CRM tab `priority: 650 → 924`
+
+The "reorder settings tab" half of the PR. Pure registry config — moves where the CRM entry sorts in the admin sidebar/settings group. Can't fully validate the ordering intent without the host app's full priority map, but it's a deliberate single-value change consistent with the PR title. No behavioural risk beyond menu position.
+
+### 4. 🟢 `gettext("CRM")` translates a brand acronym
+
+`crm_live.ex` now wraps the literal `"CRM"` heading in `gettext()`. "CRM" is identical across en/et/ru, so the `msgstr ""` fallback returns the msgid unchanged — harmless. It also reinforces the manually-maintained `"CRM"` tab-label entry in the pot, so it's consistent with the established convention rather than redundant. Left as-is.
 
 ---
 
-## Positive notes
+## What's good
 
-- **Double `use Gettext` is safe**: PhoenixKitWeb's `:live_view` macro injects `use Gettext, backend: PhoenixKitWeb.Gettext` first, the PR's explicit `use Gettext, backend: PhoenixKitCRM.Gettext` overwrites `@__gettext_backend__`, and all subsequent macros resolve to the CRM backend. Verified against `deps/gettext/lib/gettext.ex:611-628`.
-- **Plural forms are correct** in both Russian (`роль / роли / ролей`, `пользователь / пользователя / пользователей`, `организация / организации / организаций`) and Estonian (`roll / rolli`, `kasutaja / kasutajat`, `organisatsioon / organisatsiooni`).
-- **No previously-translated msgid is lost.** The deleted `Gettext.gettext(PhoenixKitWeb.Gettext, ...)` calls referenced msgids that the host PhoenixKit catalogue had no translations for, so switching backends is a strict improvement.
-- **No test breakage.** No tests assert on the literal strings the diff localized.
-- **UTF-8 hygiene clean.** The em-dash `—` is consistent across `.pot` and all three `.po` files.
+- **Completes the migration cleanly.** Zero `PhoenixKitWeb.Gettext` references remain in `lib/` (verified by grep). The package no longer reaches into the host's macro namespace for any of its own strings.
+- **Modern idiom, less boilerplate.** `settings_live.ex` drops the repeated `Gettext.gettext(PhoenixKitWeb.Gettext, …)` long-form in favour of the `gettext()` macro, shrinking the module ~40 lines while making every string extractable.
+- **Catalogues actually filled.** `ru`/`et`/`en` carry real translations for the new msgids (e.g. `"Role Access"` → `"Доступ по ролям"`), not empty placeholders. The single empty `msgstr ""` per locale is just the PO header.
+- **No LiveView lifecycle regressions.** Purely string-level edits — no new queries in `mount/3`, no scope/PubSub changes. The Iron Law is not at issue here.
+- **Extraction verified end-to-end.** The macro-injected `"Columns updated"` / `"Failed to save columns"` correctly land in `default.pot` (attributed to the host expansion sites), proving the macro-form choice works for extraction.
+
+## Tests / verification
+
+- `mix compile --warnings-as-errors` — **clean (exit 0)**, both before and after the moduledoc fix.
+- Translation coverage — `en`/`et`/`ru` each have all new msgids translated; only the PO header msgstr is empty.
+- `grep PhoenixKitWeb.Gettext lib/` — **none** (full migration confirmed).
+- `mix gettext.extract --check-up-to-date` — reports `default.pot` out of date, **by design** (see Note 2); the drift is exactly the auto-re-added flags/refs the pot header instructs maintainers to strip. Restored the pot to its committed state after inspecting the diff.
+- No new tests in this PR. The strings are smoke-covered transitively by the existing `i18n_test.exs` backend assertions; no per-string render test (consistent with prior PRs).
+
+## Summary
+
+| Aspect | Assessment |
+|---|---|
+| Code correctness | ✅ Per-module backend wired correctly; no host-app coupling left |
+| Lifecycle | ✅ No `mount/3` / `handle_params/3` changes |
+| Backend ownership | ✅ All page-body strings now under `PhoenixKitCRM.Gettext` |
+| Macro hygiene | ✅ Host requirement now documented (fixed in this review) |
+| Translation coverage | ✅ en/et/ru filled for new msgids |
+| Pot maintenance | 🟢 `--check-up-to-date` fails by design (Note 2) — document for CI |
+| PR description ↔ diff | ✅ Aligned |
+
+**Recommend:** keep the merge. The one in-tree change (macro moduledoc) is documentation-only and already applied. The pot/CI carve-out (Note 2) is the only thing worth a future ticket, and only if a `gettext.extract` gate is introduced.

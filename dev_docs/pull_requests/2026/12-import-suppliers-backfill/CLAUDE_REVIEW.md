@@ -120,7 +120,7 @@ DB-free unit test can lock in the footer math directly —
 
 **The task doesn't implement the design doc's third per-row step — rewriting `item_supplier_info.supplier_uuid`.**
 
-`dev_docs/design/crm_v2_parties_suppliers_clients.md` §4.5 specs this backfill
+`dev_docs/plans/2026-07-12-crm-v2-parties-suppliers-clients.md` §4.5 specs this backfill
 as three actions per matched/created row: match-or-create the CRM company,
 grant the `supplier` role, stamp `cat_suppliers.crm_company_uuid` — **and**
 rewrite `phoenix_kit_cat_item_supplier_info.supplier_uuid` (the item↔supplier

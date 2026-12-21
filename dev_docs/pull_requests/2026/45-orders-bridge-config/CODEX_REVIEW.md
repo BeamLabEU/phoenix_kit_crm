@@ -22,4 +22,4 @@ bridge.
 The host must still configure `:orders_bridge` to expose the tab; this is
 the intended migration from the former host-specific module name.
 
-Validation: [pre-live report](../../../reports/2026-10-23-prelive-review.md).
+Validation: [pre-live report](../../../reviews/2026-10-23-prelive/CODEX_REVIEW.md).

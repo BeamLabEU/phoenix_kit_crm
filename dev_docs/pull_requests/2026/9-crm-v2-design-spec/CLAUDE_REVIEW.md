@@ -1,6 +1,6 @@
 # Claude review — PR #9 "CRM v2 design spec: party roles (suppliers/clients) + catalogue/warehouse integration" (2026-10-23)
 
-Merged as `39e871f` (author timujinne). Docs only: `dev_docs/design/crm_v2_parties_suppliers_clients.md`
+Merged as `39e871f` (author timujinne). Docs only: `dev_docs/plans/2026-07-12-crm-v2-parties-suppliers-clients.md`
 (225 lines, dated 2026-07-12). Read against what shipped.
 
 ## Findings

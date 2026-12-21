@@ -1,8 +1,8 @@
 # phoenix_kit_crm v1 — Interaction Tracker (design note)
 
 **Status:** Agreed direction (boss-set 2026-06-25). Pre-implementation design.
-**Companions:** `../research/crm_feature_landscape.md` (the ~80-platform study),
-`../research/feature_inventory.md` (gap analysis).
+**Companions:** `2026-06-24-crm-feature-landscape.md` (the ~80-platform study),
+`2026-06-27-crm-feature-inventory.md` (gap analysis).
 
 ---
 

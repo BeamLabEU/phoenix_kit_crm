@@ -8,7 +8,11 @@ Hex tarball (`mix hex.package fetch phoenix_kit_crm 0.22.0 --unpack`) and
 comparing `lib/`, `priv/`, `mix.exs` and `CHANGELOG.md` against the working
 tree, not by a tag range.
 **Working tree at:** `fb80614` + the uncommitted changes listed below.
-**Not done:** commit, push, `mix hex.publish`, tag. The release is prepared only.
+**Commits:** `8aa8d97` ("Bump version to 0.23.0": everything in sections 2–3) and the
+following commit, which moved this file here from
+`dev_docs/pull_requests/2026/release-0.23.0/` with the dev_docs reorganization
+(section 6). Pushed to `main`.
+**Not done:** `mix hex.publish`, tag `v0.23.0`.
 
 ## 1. What changed in the library since 0.22.0
 
@@ -116,5 +120,33 @@ CHANGELOG), and 3.13.0 has it at `deps/phoenix_kit/lib/phoenix_kit_web/page_head
 
 ## 5. Remaining release steps (maintainer)
 
-Commit ("Bump version to 0.23.0"), push, `mix hex.publish --yes`, then tag
+`mix hex.publish --yes`, then tag
 `v0.23.0` (form of the newest tag, `v0.20.0`) and push the tag.
+
+## 6. Follow-up: dev_docs reorganized to core's layout (second commit)
+
+Asked by the maintainer after the release prep. Core's rules
+(`phoenix_kit/AGENTS.md` "dev_docs", `phoenix_kit/dev_docs/README.md`) were
+copied into a new `AGENTS.md` "dev_docs" section and `dev_docs/README.md`, and
+the existing documents moved with `git mv`:
+
+- `pull_requests/2026/release-0.20.0/` → `release_reviews/0.20.0/`; this file
+  → `release_reviews/0.23.0/`.
+- PR #7 had two folders (`7-crm-pages-i18n`, `7-localize-crm-pages-and-reorder-tab`),
+  both Claude reviews of the same PR: merged into the second (slug of the PR
+  title); the May review is `CLAUDE_REVIEW.md`, the July one
+  `CLAUDE_REVIEW_2026-07-31.md`, `FOLLOW_UP.md` kept.
+- `reports/2026-10-23-prelive-review.md` → `reviews/2026-10-23-prelive/CODEX_REVIEW.md`
+  (no author line; attributed to Codex because it summarises the per-PR
+  `CODEX_REVIEW.md` files of #43–#45 — core's "several PRs at once" rule).
+- `design/*`, `research/*`, `reports/2026-10-16-crm-feature-assessment.md` →
+  `plans/` with dated, hyphenated names (dates from the document's own Date
+  line, else the commit that added it). Core has no research folder; putting
+  research under `plans/` is a choice, written into the rules.
+- The loose brief → `handoffs/2026-11-15-brief-core-account-links-in-crm.md`.
+- Links fixed in other reviews, the moved plans, `CHANGELOG.md` (an old entry's
+  path) and `AGENTS.md`; every relative link under `dev_docs/` resolves.
+
+Re-check: `git show --stat HEAD` (all `R` renames plus link edits), then
+`git grep -nE "dev_docs/(design|research|reports)|release-0\.2|7-crm-pages-i18n"`
+should find nothing, and `find dev_docs -maxdepth 1 -type f` only `README.md`.

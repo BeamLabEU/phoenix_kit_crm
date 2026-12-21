@@ -14,4 +14,4 @@ current tree: active/archived types, key immutability, built-in lifecycle
 restrictions, validity windows, reconciliation of stale forms, translated
 names, and V10 replay guards. No further confirmed defect in that scope.
 
-Validation: [pre-live report](../../../reports/2026-10-23-prelive-review.md).
+Validation: [pre-live report](../../../reviews/2026-10-23-prelive/CODEX_REVIEW.md).

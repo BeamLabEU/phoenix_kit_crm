@@ -44,6 +44,6 @@ The changelog's fixed item is that an account added to a session stack acts on i
 
 ## Left as they are
 
-- **Role subtab language.** `Tab.label` is one string, so the sidebar uses the primary-language label and only refreshes on `refresh_sidebar/0` or a restart. The Role Access list and the role page title use the viewer's language. `dev_docs/2026-11-15-brief-core-account-links-in-crm.md` asks core for a label resolved at render. No CRM-side workaround that would stay correct.
+- **Role subtab language.** `Tab.label` is one string, so the sidebar uses the primary-language label and only refreshes on `refresh_sidebar/0` or a restart. The Role Access list and the role page title use the viewer's language. `dev_docs/handoffs/2026-11-15-brief-core-account-links-in-crm.md` asks core for a label resolved at render. No CRM-side workaround that would stay correct.
 - **Optional sibling modules.** `Code.ensure_loaded?` / `apply/3` around staff, projects, the catalogue, and comments stay. Those apps are not dependencies. The removals in this range are the core-version gates (`ManagedMirror.supported?/0`, notifications `apply/3`, the column-picker guard, the i18n and chain-check excludes).
 - **Direct notification call.** `InteractionNotifier.fan_out/2` calls `PhoenixKit.Notifications.fan_out_from_activity/2` and still rescues. A notify failure cannot fail the save. The function exists on 3.5.0+.

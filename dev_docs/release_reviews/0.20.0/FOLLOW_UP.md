@@ -31,7 +31,7 @@ fixes, so the removed table probe neither enabled nor dropped a test).
 
 - Role subtab labels are primary-language and refresh on `refresh_sidebar/0`
   or restart: `Tab.label` is one string. Asked of core in
-  `dev_docs/2026-11-15-brief-core-account-links-in-crm.md`.
+  `dev_docs/handoffs/2026-11-15-brief-core-account-links-in-crm.md`.
 - `Code.ensure_loaded?` / `apply/3` around staff, projects, catalogue and
   comments stay: those apps are not dependencies.
 - `InteractionNotifier.fan_out/2` keeps its rescue so a notify failure cannot

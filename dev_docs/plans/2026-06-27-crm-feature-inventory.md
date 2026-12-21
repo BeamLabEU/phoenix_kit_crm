@@ -1,7 +1,7 @@
 # CRM Feature Inventory — what we have vs. what the others have
 
 Gap analysis: current `phoenix_kit_crm` (v0.2.3) vs. the feature universe distilled
-from ~80 CRMs (see `crm_feature_landscape.md`). Companion to that doc.
+from ~80 CRMs (see `2026-06-24-crm-feature-landscape.md`). Companion to that doc.
 
 **Legend**
 - ✅ **Have it** — shipped in `phoenix_kit_crm` today.

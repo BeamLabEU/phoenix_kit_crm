@@ -2,7 +2,7 @@
 
 **Status:** Proposal (awaiting review)
 **Date:** 2026-07-12
-**Supersedes / extends:** `crm_v1_interaction_tracker.md` (§4.2 future `crm_contact_relationships` edge)
+**Supersedes / extends:** `2026-06-27-crm-v1-interaction-tracker.md` (§4.2 future `crm_contact_relationships` edge)
 **Related modules:** `phoenix_kit_crm`, `phoenix_kit_catalogue`, `phoenix_kit_warehouse`, core `phoenix_kit` (migrations)
 
 ---
