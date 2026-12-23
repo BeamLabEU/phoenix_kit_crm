@@ -36,6 +36,6 @@ config :phoenix_kit_crm, PhoenixKitCRM.Test.Endpoint,
   render_errors: [formats: [html: PhoenixKitCRM.Test.Layouts]],
   pubsub_server: PhoenixKitCRM.Test.PubSub
 
-config :phoenix, :json_library, Jason
+config :phoenix, :json_library, JSON
 
 config :logger, level: :warning
