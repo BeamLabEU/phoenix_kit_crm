@@ -182,6 +182,26 @@ defmodule PhoenixKitCRM.InteractionsTest do
       assert Interactions.list_involving("not-a-uuid") == []
     end
 
+    test ":limit caps the rows to the newest ones" do
+      subject = contact_fixture("Limited")
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      [newest, middle, _oldest] =
+        for k <- 0..2 do
+          {:ok, i} =
+            Interactions.create_interaction(
+              interaction_attrs(subject, %{"occurred_at" => DateTime.add(now, -k * 60, :second)})
+            )
+
+          i
+        end
+
+      assert subject.uuid |> Interactions.list_involving(limit: 2) |> Enum.map(& &1.uuid) ==
+               [newest.uuid, middle.uuid]
+
+      assert length(Interactions.list_involving(subject.uuid)) == 3
+    end
+
     test "hides another contact's interaction once that anchor contact is trashed" do
       subject = contact_fixture("Party")
       anchor = contact_fixture("Anchor")

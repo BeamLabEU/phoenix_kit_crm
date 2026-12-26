@@ -33,9 +33,13 @@ defmodule PhoenixKitCRM.Interactions do
   the party arm, and the page needs the company to say why the row is there).
   Rows whose anchor (company, or another contact) is trashed are hidden —
   the same visibility rule every roster and feed applies.
+
+  ## Options
+    * `:limit` — cap the rows read (newest first); same contract as
+      `list_for_company/2`.
   """
-  @spec list_involving(UUIDv7.t() | String.t() | nil) :: [Interaction.t()]
-  def list_involving(contact_uuid) do
+  @spec list_involving(UUIDv7.t() | String.t() | nil, keyword()) :: [Interaction.t()]
+  def list_involving(contact_uuid, opts \\ []) do
     case Ecto.UUID.cast(contact_uuid) do
       {:ok, _} ->
         party_subq =
@@ -57,6 +61,7 @@ defmodule PhoenixKitCRM.Interactions do
           is_nil(i.contact_uuid) or i.contact_uuid == ^contact_uuid or ac.status != "trashed"
         )
         |> order_by([i], desc: i.occurred_at, desc: i.inserted_at)
+        |> maybe_limit(opts[:limit])
         |> repo().all()
         |> repo().preload([
           :company,
