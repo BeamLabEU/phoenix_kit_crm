@@ -601,10 +601,14 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
     |> load_interactions()
   end
 
+  # The row must be in this feed (a forged uuid edits nothing), but the edit
+  # is built on a fresh read: the drawer's copy of the feed is frozen at open
+  # time, so the row may have been edited or deleted since.
   defp update_interaction(socket, occurred_at) do
     uuid = socket.assigns.editing_uuid
 
-    with %Interaction{} = i <- Enum.find(socket.assigns.interactions, &(&1.uuid == uuid)),
+    with %Interaction{} <- Enum.find(socket.assigns.interactions, &(&1.uuid == uuid)),
+         {:fresh, %Interaction{} = i} <- {:fresh, Interactions.get_interaction(uuid)},
          attrs =
            %{
              "interaction_type" => socket.assigns.c_type,
@@ -625,10 +629,17 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
        |> load_interactions()
        |> done()}
     else
+      {:fresh, nil} -> {:noreply, assign(socket, :save_error, gone_error())}
       {:error, changeset} -> {:noreply, assign(socket, :save_error, changeset_message(changeset))}
       _ -> {:noreply, assign(socket, :save_error, default_save_error())}
     end
+  rescue
+    # Deleted between the read above and the write.
+    _e in Ecto.StaleEntryError -> {:noreply, assign(socket, :save_error, gone_error())}
   end
+
+  defp gone_error,
+    do: gettext("This interaction no longer exists: someone deleted it. Your text is still here.")
 
   # The CRM row has committed even when a ledger write fails. Keep its
   # identity and typed fields so retry saves amend it rather than creating
