@@ -165,11 +165,6 @@ msgstr "Настройки CRM"
 msgid "CRM settings updated"
 msgstr "Настройки CRM обновлены"
 
-#: lib/phoenix_kit_crm/web/settings_live.ex:224
-#, elixir-autogen, elixir-format
-msgid "Choose which roles can access the CRM module. Owner and Admin always have access."
-msgstr "Выберите роли, которым разрешён доступ к модулю CRM. Владелец и администратор имеют доступ всегда."
-
 #: lib/phoenix_kit_crm/web/company_show_live.ex:774
 #: lib/phoenix_kit_crm/web/organizations_view.ex:406
 #: lib/phoenix_kit_crm/web/role_view.ex:181
@@ -2604,16 +2599,6 @@ msgstr "Люди"
 msgid "%{label} (%{count})"
 msgstr "%{label} (%{count})"
 
-#: lib/phoenix_kit_crm/activity_labels.ex:99
-#, elixir-autogen, elixir-format
-msgid "CRM access disabled for a role"
-msgstr "Доступ роли к CRM отключён"
-
-#: lib/phoenix_kit_crm/activity_labels.ex:96
-#, elixir-autogen, elixir-format
-msgid "CRM access enabled for a role"
-msgstr "Доступ роли к CRM включён"
-
 #: lib/phoenix_kit_crm/web/interactions_component.ex:520
 #, elixir-autogen, elixir-format
 msgid "Could not delete this interaction."
@@ -3277,3 +3262,64 @@ msgstr "Найти"
 #, elixir-autogen, elixir-format
 msgid "Turn the CRM on or off, choose which roles get a CRM page, and edit the party roles"
 msgstr "Включение и выключение CRM, выбор ролей со страницей CRM и правка ролей сторон"
+
+#: lib/phoenix_kit_crm/web/contact_form_live.ex:139
+#, elixir-autogen, elixir-format
+msgid "%{name} (in trash)"
+msgstr "%{name} (в корзине)"
+
+#: lib/phoenix_kit_crm/activity_labels.ex:99
+#, elixir-autogen, elixir-format
+msgid "CRM role page disabled for a role"
+msgstr "CRM-страница роли отключена"
+
+#: lib/phoenix_kit_crm/activity_labels.ex:96
+#, elixir-autogen, elixir-format
+msgid "CRM role page enabled for a role"
+msgstr "CRM-страница роли включена"
+
+#: lib/phoenix_kit_crm/web/settings_live.ex:224
+#, elixir-autogen, elixir-format
+msgid "Choose which roles get a CRM page listing the users who hold them. This does not grant access to the CRM: that is the CRM permission under Roles > Permissions."
+msgstr "Выберите, какие роли получают страницу в CRM со списком пользователей этой роли. Это не даёт доступа к CRM: доступ задаётся правом CRM в разделе Роли > Права."
+
+#: lib/phoenix_kit_crm/web/contact_form_live.ex:604
+#, elixir-autogen, elixir-format
+msgid "Contact saved, but login was not enabled: that email belongs to an account that cannot be linked from the CRM."
+msgstr "Контакт сохранён, но вход не включён: этот адрес принадлежит учётной записи, которую нельзя связать из CRM."
+
+#: lib/phoenix_kit_crm/web/list_import_live.ex:506
+#: lib/phoenix_kit_crm/web/list_import_live.ex:539
+#, elixir-autogen, elixir-format
+msgid "Could not be saved"
+msgstr "Не удалось сохранить"
+
+#: lib/phoenix_kit_crm/web/list_import_live.ex:220
+#, elixir-autogen, elixir-format
+msgid "No email column found. The first row of a CSV file must be a header naming the columns (email, and optionally name, company, locale), separated by commas, semicolons or tabs."
+msgstr "Столбец email не найден. Первая строка CSV-файла должна быть заголовком с названиями столбцов (email и, при желании, name, company, locale), разделёнными запятыми, точками с запятой или табуляцией."
+
+#: lib/phoenix_kit_crm/web/list_members_live.ex:303
+#, elixir-autogen, elixir-format
+msgid "No members match this filter."
+msgstr "Нет участников, подходящих под этот фильтр."
+
+#: lib/phoenix_kit_crm/web/list_members_live.ex:302
+#, elixir-autogen, elixir-format
+msgid "No members match your search."
+msgstr "Нет участников, подходящих под поиск."
+
+#: lib/phoenix_kit_crm/web/company_form_live.ex:52
+#, elixir-autogen, elixir-format
+msgid "Restore this company before editing it."
+msgstr "Восстановите компанию, прежде чем её редактировать."
+
+#: lib/phoenix_kit_crm/web/contact_form_live.ex:56
+#, elixir-autogen, elixir-format
+msgid "Restore this contact before editing it."
+msgstr "Восстановите контакт, прежде чем его редактировать."
+
+#: lib/phoenix_kit_crm/web/interactions_component.ex:642
+#, elixir-autogen, elixir-format
+msgid "This interaction no longer exists: someone deleted it. Your text is still here."
+msgstr "Этого взаимодействия больше нет: кто-то его удалил. Ваш текст сохранён."

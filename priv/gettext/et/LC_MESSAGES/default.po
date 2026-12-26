@@ -163,11 +163,6 @@ msgstr "CRM seaded"
 msgid "CRM settings updated"
 msgstr "CRM seaded uuendatud"
 
-#: lib/phoenix_kit_crm/web/settings_live.ex:224
-#, elixir-autogen, elixir-format
-msgid "Choose which roles can access the CRM module. Owner and Admin always have access."
-msgstr "Vali rollid, millel on juurdepääs CRM moodulile. Omanikul ja administraatoril on alati juurdepääs."
-
 #: lib/phoenix_kit_crm/web/company_show_live.ex:774
 #: lib/phoenix_kit_crm/web/organizations_view.ex:406
 #: lib/phoenix_kit_crm/web/role_view.ex:181
@@ -2572,16 +2567,6 @@ msgstr "Inimesed"
 msgid "%{label} (%{count})"
 msgstr "%{label} (%{count})"
 
-#: lib/phoenix_kit_crm/activity_labels.ex:99
-#, elixir-autogen, elixir-format
-msgid "CRM access disabled for a role"
-msgstr "CRM-i ligipääs rollilt eemaldatud"
-
-#: lib/phoenix_kit_crm/activity_labels.ex:96
-#, elixir-autogen, elixir-format
-msgid "CRM access enabled for a role"
-msgstr "CRM-i ligipääs rollile antud"
-
 #: lib/phoenix_kit_crm/web/interactions_component.ex:520
 #, elixir-autogen, elixir-format
 msgid "Could not delete this interaction."
@@ -3245,3 +3230,64 @@ msgstr "Otsi"
 #, elixir-autogen, elixir-format
 msgid "Turn the CRM on or off, choose which roles get a CRM page, and edit the party roles"
 msgstr "Lülita CRM sisse või välja, vali rollid, millel on CRM-i leht, ja muuda poolte rolle"
+
+#: lib/phoenix_kit_crm/web/contact_form_live.ex:139
+#, elixir-autogen, elixir-format
+msgid "%{name} (in trash)"
+msgstr "%{name} (prügikastis)"
+
+#: lib/phoenix_kit_crm/activity_labels.ex:99
+#, elixir-autogen, elixir-format
+msgid "CRM role page disabled for a role"
+msgstr "Rolli CRM-leht välja lülitatud"
+
+#: lib/phoenix_kit_crm/activity_labels.ex:96
+#, elixir-autogen, elixir-format
+msgid "CRM role page enabled for a role"
+msgstr "Rolli CRM-leht sisse lülitatud"
+
+#: lib/phoenix_kit_crm/web/settings_live.ex:224
+#, elixir-autogen, elixir-format
+msgid "Choose which roles get a CRM page listing the users who hold them. This does not grant access to the CRM: that is the CRM permission under Roles > Permissions."
+msgstr "Vali, millised rollid saavad CRM-lehe, kus on loetletud selle rolli kasutajad. See ei anna CRM-ile ligipääsu: selleks on CRM-i õigus jaotises Rollid > Õigused."
+
+#: lib/phoenix_kit_crm/web/contact_form_live.ex:604
+#, elixir-autogen, elixir-format
+msgid "Contact saved, but login was not enabled: that email belongs to an account that cannot be linked from the CRM."
+msgstr "Kontakt salvestatud, kuid sisselogimist ei lubatud: see e-post kuulub kontole, mida ei saa CRM-ist siduda."
+
+#: lib/phoenix_kit_crm/web/list_import_live.ex:506
+#: lib/phoenix_kit_crm/web/list_import_live.ex:539
+#, elixir-autogen, elixir-format
+msgid "Could not be saved"
+msgstr "Ei saanud salvestada"
+
+#: lib/phoenix_kit_crm/web/list_import_live.ex:220
+#, elixir-autogen, elixir-format
+msgid "No email column found. The first row of a CSV file must be a header naming the columns (email, and optionally name, company, locale), separated by commas, semicolons or tabs."
+msgstr "E-posti veergu ei leitud. CSV-faili esimene rida peab olema päis, mis nimetab veerud (email ning soovi korral name, company, locale), eraldatuna komade, semikoolonite või tabeldusmärkidega."
+
+#: lib/phoenix_kit_crm/web/list_members_live.ex:303
+#, elixir-autogen, elixir-format
+msgid "No members match this filter."
+msgstr "Selle filtriga liikmeid pole."
+
+#: lib/phoenix_kit_crm/web/list_members_live.ex:302
+#, elixir-autogen, elixir-format
+msgid "No members match your search."
+msgstr "Otsingule vastavaid liikmeid pole."
+
+#: lib/phoenix_kit_crm/web/company_form_live.ex:52
+#, elixir-autogen, elixir-format
+msgid "Restore this company before editing it."
+msgstr "Taasta ettevõte enne selle muutmist."
+
+#: lib/phoenix_kit_crm/web/contact_form_live.ex:56
+#, elixir-autogen, elixir-format
+msgid "Restore this contact before editing it."
+msgstr "Taasta kontakt enne selle muutmist."
+
+#: lib/phoenix_kit_crm/web/interactions_component.ex:642
+#, elixir-autogen, elixir-format
+msgid "This interaction no longer exists: someone deleted it. Your text is still here."
+msgstr "Seda suhtlust enam pole: keegi kustutas selle. Sinu tekst on alles."
