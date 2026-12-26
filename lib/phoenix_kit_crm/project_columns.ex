@@ -20,6 +20,7 @@ defmodule PhoenixKitCRM.ProjectColumns do
   alias PhoenixKit.RepoHelper
   alias PhoenixKitCRM.Paths
   alias PhoenixKitCRM.Schemas.Company
+  alias PhoenixKitCRM.SiblingTable
 
   @ext_key "crm_client"
   @placeholder "00000000-0000-0000-0000-000000000000"
@@ -75,6 +76,7 @@ defmodule PhoenixKitCRM.ProjectColumns do
           m.instance_key == "default",
       select: {type(m.project_uuid, UUIDv7), fragment("?->>'company_uuid'", m.config)}
     )
+    |> SiblingTable.prefixed()
     |> RepoHelper.repo().all()
     |> Enum.flat_map(fn {project_uuid, company_uuid} ->
       case is_binary(company_uuid) && Ecto.UUID.cast(company_uuid) do
