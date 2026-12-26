@@ -70,6 +70,12 @@ defmodule PhoenixKitCRM.Lists.Import do
   alias PhoenixKitCRM.Schemas.{Contact, ContactList}
 
   @csv_columns ~w(email name company locale)
+
+  # Excel writes "CSV" with a semicolon in regional settings whose decimal
+  # mark is a comma (et, ru, de, ...), and some exports use tabs. The
+  # separator is read off the header row (see `csv_parser/1`).
+  NimbleCSV.define(PhoenixKitCRM.Lists.Import.SemicolonCSV, separator: ";", escape: "\"")
+  NimbleCSV.define(PhoenixKitCRM.Lists.Import.TabCSV, separator: "\t", escape: "\"")
   @locale_format ~r/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/
 
   # ── Public API ──────────────────────────────────────────────────────
@@ -109,6 +115,25 @@ defmodule PhoenixKitCRM.Lists.Import do
   """
   @spec parse_csv_rows(String.t()) :: [{pos_integer(), map()}]
   def parse_csv_rows(content), do: parse_csv(content)
+
+  @doc """
+  Whether the CSV's header row names an `email` column (case-insensitive,
+  with the separator `parse_csv_rows/1` would pick). Without one every row
+  parses with no email, so the import UI says why instead of reporting each
+  row as "No email".
+  """
+  @spec csv_email_column?(String.t()) :: boolean()
+  def csv_email_column?(content) when is_binary(content) do
+    with true <- String.valid?(content),
+         content = strip_bom(content),
+         [header | _] <- csv_parser(content).parse_string(content, skip_headers: false) do
+      Map.has_key?(header_index(header), "email")
+    else
+      _ -> false
+    end
+  rescue
+    NimbleCSV.ParseError -> false
+  end
 
   @doc "Same as `parse_csv_rows/1`, for plaintext/clipboard content."
   @spec parse_text_rows(String.t()) :: [{pos_integer(), map()}]
@@ -219,7 +244,9 @@ defmodule PhoenixKitCRM.Lists.Import do
   end
 
   defp do_parse_csv(content) do
-    case content |> strip_bom() |> NimbleCSV.RFC4180.parse_string(skip_headers: false) do
+    content = strip_bom(content)
+
+    case csv_parser(content).parse_string(content, skip_headers: false) do
       [] ->
         []
 
@@ -230,6 +257,21 @@ defmodule PhoenixKitCRM.Lists.Import do
         |> Enum.with_index(2)
         |> Enum.map(fn {row, line} -> {line, row_to_attrs(row, index)} end)
     end
+  end
+
+  # The separator is the one the header row uses most: a comma unless the
+  # header holds more semicolons or tabs (a header cell rarely contains one).
+  defp csv_parser(content) do
+    header = content |> String.split(["\r\n", "\n", "\r"], parts: 2) |> hd()
+    count = fn sep -> length(String.split(header, sep)) - 1 end
+
+    [
+      {NimbleCSV.RFC4180, count.(",")},
+      {__MODULE__.SemicolonCSV, count.(";")},
+      {__MODULE__.TabCSV, count.("\t")}
+    ]
+    |> Enum.max_by(fn {_parser, n} -> n end, fn -> {NimbleCSV.RFC4180, 0} end)
+    |> elem(0)
   end
 
   defp header_index(header) do
@@ -441,7 +483,10 @@ defmodule PhoenixKitCRM.Lists.Import do
     # number is enough to find the row in the source file.
     Logger.warning("[CRM] Import row #{line} rejected: #{inspect(changeset.errors)}")
 
-    skip(report, line, email, :invalid_email)
+    # The email passed the format pre-check; anything else the changeset
+    # refuses (a 300-character name) is the row, not the address.
+    reason = if Keyword.has_key?(changeset.errors, :email), do: :invalid_email, else: :invalid_row
+    skip(report, line, email, reason)
   end
 
   defp skip(report, line, email, reason) do

@@ -36,7 +36,8 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
                unsubscribed: 0,
                no_email: 0,
                invalid_email: 0,
-               duplicate_in_file: 0
+               duplicate_in_file: 0,
+               invalid_row: 0
              }
 
       assert length(report.rows) == 2
@@ -156,6 +157,31 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
 
       report = Import.import_csv(csv, list)
       assert report.created == 1
+    end
+
+    test "a semicolon- or tab-separated file is read with its own separator" do
+      list = list_fixture()
+
+      report = Import.import_csv("email;name\nsemi@example.com;Semi Colon\n", list)
+      assert report.created == 1
+
+      report = Import.import_csv("email\tname\ntab@example.com\tTab Bed\n", list)
+      assert report.created == 1
+
+      names = list |> Lists.list_members() |> Enum.map(& &1.contact.name) |> Enum.sort()
+      assert names == ["Semi Colon", "Tab Bed"]
+    end
+
+    test "a row the contact changeset refuses for its name is not an invalid email" do
+      list = list_fixture()
+      csv = "email,name\nlong@example.com,#{String.duplicate("n", 300)}\n"
+
+      report = Import.import_csv(csv, list)
+
+      assert report.created == 0
+      assert report.skipped.invalid_row == 1
+      assert report.skipped.invalid_email == 0
+      assert [%{reason: :invalid_row}] = report.rows
     end
 
     test "empty content returns an empty report" do
@@ -308,7 +334,7 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
   describe "ImportReport" do
     test "default struct has zeroed counters and the full skip-reason map" do
       assert %ImportReport{created: 0, added: 0, rows: []} = %ImportReport{}
-      assert map_size(%ImportReport{}.skipped) == 5
+      assert map_size(%ImportReport{}.skipped) == 6
     end
   end
 
@@ -332,6 +358,14 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
 
       assert Lists.list_members(list) == []
       assert Repo.aggregate(Contact, :count, :uuid) == count_before
+    end
+
+    test "csv_email_column?/1 says whether the header names an email column" do
+      assert Import.csv_email_column?("Email,Name\na@example.com,A\n")
+      assert Import.csv_email_column?("\uFEFFemail;name\n")
+      refute Import.csv_email_column?("a@example.com,A\nb@example.com,B\n")
+      refute Import.csv_email_column?("")
+      refute Import.csv_email_column?("email,name\n\"unterminated,A\n")
     end
 
     test "return [] for malformed CSV instead of raising NimbleCSV.ParseError" do
@@ -439,7 +473,8 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
                unsubscribed: 1,
                no_email: 1,
                invalid_email: 1,
-               duplicate_in_file: 1
+               duplicate_in_file: 1,
+               invalid_row: 0
              }
 
       by_line = Map.new(report.rows, &{&1.line, &1})
