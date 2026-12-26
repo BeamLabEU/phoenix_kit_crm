@@ -253,9 +253,10 @@ Repo-specific aliases: `mix test.setup` (`ecto.create` + `ecto.migrate` on
   table used to hold only what happened: `list_recent/1` and
   `count_interactions/0` now leave plans out, `list_planned/1` is the
   plan across the CRM (the overview's "Planned"), the feeds
-  (`list_involving/1`, `list_for_company/2`, `list_for_project/2`) return
+  (`list_involving/2`, `list_for_company/2`, `list_for_project/2`) return
   everything and the component splits it (`planned_rows/1` /
-  `feed_rows/1`). A new query that forgets the status will show a future
+  `feed_rows/1`); the component reads the newest 100 (`:limit` 101, a
+  note when more exist). A new query that forgets the status will show a future
   meeting as the client's last contact.
 - **One layout on every page:** the feed with a "Planned" card on the
   page, the composer in a drawer the host LiveView owns
@@ -484,7 +485,7 @@ is no longer read — V7 copied its lists into core once.
 | `crm:company:<uuid>:interactions` | One company's feed — company-**anchored** interactions only |
 | `crm:project:<uuid>:interactions` | One project's feed — either anchor, including former clients |
 | `crm:company:<uuid>` | One company's page: member roster joins/leaves/renames |
-| `crm:lists` | Contact-list membership changes and counters |
+| `crm:lists` | Contact-list membership changes and counters (an import sends one `:members_imported` per committed chunk, not `:member_added` per row) |
 
 Interaction messages are `{:crm, event, %{interaction_uuid: uuid}}` with `event`
 one of `:interaction_created | :interaction_updated | :interaction_deleted`;
