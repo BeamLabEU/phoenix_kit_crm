@@ -815,6 +815,40 @@ defmodule PhoenixKitCRM.ListsTest do
       assert Lists.list_overlap([list_a.uuid, "not-a-uuid"]) == []
     end
 
+    test "the same email on two lists overlaps even when each list holds its own contact" do
+      list_a = list_fixture()
+      list_b = list_fixture()
+
+      # Every UI and import add creates a new contact, so one person on two
+      # lists is two contacts that share an address (case may differ).
+      {:ok, {ada_a, _}} =
+        Lists.add_new_contact_to_list(%{"name" => "Ada A", "email" => "Ada@example.com"}, list_a)
+
+      {:ok, {ada_b, _}} =
+        Lists.add_new_contact_to_list(%{"name" => "Ada B", "email" => "ada@example.com"}, list_b)
+
+      {:ok, _} =
+        Lists.add_new_contact_to_list(%{"name" => "Bob", "email" => "bob@example.com"}, list_a)
+
+      overlap = Lists.list_overlap([list_a.uuid, list_b.uuid]) |> Enum.map(& &1.uuid)
+      assert Enum.sort(overlap) == Enum.sort([ada_a.uuid, ada_b.uuid])
+    end
+
+    test "a trashed contact's membership does not count toward an email overlap" do
+      list_a = list_fixture()
+      list_b = list_fixture()
+
+      {:ok, {_, _}} =
+        Lists.add_new_contact_to_list(%{"name" => "Eve A", "email" => "eve@example.com"}, list_a)
+
+      {:ok, {eve_b, _}} =
+        Lists.add_new_contact_to_list(%{"name" => "Eve B", "email" => "eve@example.com"}, list_b)
+
+      {:ok, _} = Contacts.trash_contact(eve_b)
+
+      assert Lists.list_overlap([list_a.uuid, list_b.uuid]) == []
+    end
+
     test "trashed contacts are excluded from the overlap report" do
       list_a = list_fixture()
       list_b = list_fixture()

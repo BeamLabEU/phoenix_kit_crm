@@ -613,11 +613,19 @@ defmodule PhoenixKitCRM.Lists do
   defp maybe_only_missing_locale(query, :all), do: query
 
   @doc """
-  Contacts with an active (`"subscribed"`) membership on EVERY one of the
-  given lists — the CRM comparison screen's cross-list overlap report.
-  Requires at least 2 list uuids (an "overlap" of one list is just that
-  list's members, not a comparison). Malformed uuids are dropped (returns
-  `[]` if fewer than 2 valid ones remain) and trashed contacts are excluded.
+  Contacts whose email address has an active (`"subscribed"`) membership on
+  EVERY one of the given lists — the CRM comparison screen's cross-list
+  overlap report. Requires at least 2 list uuids (an "overlap" of one list is
+  just that list's members, not a comparison). Malformed uuids are dropped
+  (returns `[]` if fewer than 2 valid ones remain) and trashed contacts are
+  excluded before counting.
+
+  The overlap is keyed on the membership's snapshot email (case-insensitive),
+  not on the contact: every UI and import path adds a member by creating a
+  new contact, so one person on two lists is two contacts sharing an email.
+  A membership with no email is keyed on its contact instead. Every
+  non-trashed contact holding a matching subscribed membership is returned,
+  so one address can bring back more than one contact.
   """
   @spec list_overlap([UUIDv7.t() | String.t()]) :: [Contact.t()]
   def list_overlap(list_uuids) when is_list(list_uuids) and length(list_uuids) >= 2 do
@@ -627,17 +635,35 @@ defmodule PhoenixKitCRM.Lists do
       valid when length(valid) >= 2 ->
         wanted = length(valid)
 
-        ListMember
-        |> where([m], m.list_uuid in ^valid and m.status == "subscribed")
-        |> group_by([m], m.contact_uuid)
-        |> having([m], count(m.list_uuid, :distinct) == ^wanted)
-        |> select([m], m.contact_uuid)
+        # Trashing a contact leaves its memberships "subscribed"; don't count
+        # trashed contacts (the sibling duplicate-email report excludes them
+        # too).
+        members =
+          from(m in ListMember,
+            join: c in Contact,
+            on: c.uuid == m.contact_uuid,
+            where: m.list_uuid in ^valid and m.status == "subscribed" and c.status != "trashed"
+          )
+
+        keys =
+          from([m, _c] in members,
+            group_by:
+              fragment("COALESCE(NULLIF(lower(?::text), ''), ?::text)", m.email, m.contact_uuid),
+            having: count(m.list_uuid, :distinct) == ^wanted,
+            select:
+              fragment("COALESCE(NULLIF(lower(?::text), ''), ?::text)", m.email, m.contact_uuid)
+          )
+
+        from([m, c] in members,
+          where:
+            fragment("COALESCE(NULLIF(lower(?::text), ''), ?::text)", m.email, m.contact_uuid) in subquery(
+              keys
+            ),
+          distinct: true,
+          select: c
+        )
         |> repo().all()
-        |> Contacts.list_by_uuids()
-        # Trashing a contact leaves its memberships "subscribed"; don't
-        # surface trashed contacts in the overlap report (the sibling
-        # duplicate-email report excludes them too).
-        |> Enum.reject(&(&1.status == "trashed"))
+        |> Enum.sort_by(&{String.downcase(&1.email || ""), &1.uuid})
 
       _ ->
         []
