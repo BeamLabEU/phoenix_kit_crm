@@ -113,6 +113,18 @@ defmodule PhoenixKitCRM.Web.ContactsLiveTest do
     assert has_element?(view, ~s{a[href="#{admin()}/crm/contacts?filter=trashed"]})
   end
 
+  test "the permanent-delete confirm says the interactions and their files go too",
+       %{conn: conn} do
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Trashed One"})
+    {:ok, _} = Contacts.trash_contact(contact)
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts?filter=trashed")
+
+    assert has_element?(
+             view,
+             ~s{[phx-click="delete"][data-confirm="Permanently delete this contact, the interactions logged on it and their files? This cannot be undone."]}
+           )
+  end
+
   # The button lives in the Trash only, but the page subscribes to nothing:
   # a row restored in another tab must not be hard-deleted from a stale one.
   test "a delete event for a contact that is not in the trash deletes nothing", %{conn: conn} do

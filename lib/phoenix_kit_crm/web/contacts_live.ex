@@ -475,7 +475,7 @@ defmodule PhoenixKitCRM.Web.ContactsLive do
           phx-click="delete"
           phx-value-uuid={@contact.uuid}
           phx-disable-with={gettext("Deleting…")}
-          data-confirm={gettext("Permanently delete this contact? This cannot be undone.")}
+          data-confirm={gettext("Permanently delete this contact, the interactions logged on it and their files? This cannot be undone.")}
           icon="hero-x-circle"
           label={gettext("Delete permanently")}
           variant="error"

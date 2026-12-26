@@ -476,7 +476,7 @@ defmodule PhoenixKitCRM.Web.CompaniesLive do
           phx-click="delete"
           phx-value-uuid={@company.uuid}
           phx-disable-with={gettext("Deleting…")}
-          data-confirm={gettext("Permanently delete this company? This cannot be undone.")}
+          data-confirm={gettext("Permanently delete this company, the interactions logged on it and their files? This cannot be undone.")}
           icon="hero-x-circle"
           label={gettext("Delete permanently")}
           variant="error"
