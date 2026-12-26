@@ -527,9 +527,17 @@ defmodule PhoenixKitCRM.ProjectApi do
   # the only anchor an API-logged interaction can have.
   defp client_company(project) do
     with uuid when is_binary(uuid) and uuid != "" <- client_company_uuid(project),
-         %Company{} <- Companies.get_company(uuid) do
+         %Company{status: status} when status != "trashed" <- Companies.get_company(uuid) do
       {:ok, uuid}
     else
+      # Every read hides an interaction whose anchor is trashed, so a row
+      # created on one could never be listed, fetched or changed here.
+      %Company{} ->
+        {:error,
+         {409, "no_client",
+          "The project's client company is in the trash; restore it or pick another in Modules & features first.",
+          nil}}
+
       _ ->
         {:error,
          {409, "no_client",
