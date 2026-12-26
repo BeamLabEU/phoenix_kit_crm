@@ -18,7 +18,7 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKitCRM.{AccountGuard, Activity, Companies, Contacts, Mirror, PartyRoleTypes, Paths}
-  alias PhoenixKitCRM.Schemas.Contact
+  alias PhoenixKitCRM.Schemas.{Company, Contact}
   alias PhoenixKitCRM.Web.EditHeader
 
   # Whitelist for the conflict-resolution form's per-field radios — never
@@ -46,6 +46,15 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
              socket
              |> put_flash(:error, gettext("Contact not found"))
              |> push_navigate(to: Paths.contacts())}
+
+          # The form has no "trashed" status, so a save would quietly restore
+          # the contact past restore_contact/1 (no activity, no broadcast,
+          # the trash stash left behind).
+          %Contact{status: "trashed"} = contact ->
+            {:noreply,
+             socket
+             |> put_flash(:error, gettext("Restore this contact before editing it."))
+             |> push_navigate(to: Paths.contact(contact.uuid))}
 
           contact ->
             {:noreply, assign_edit_form(socket, contact)}
@@ -107,7 +116,7 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
     linked_user = linked_user_for(contact)
 
     socket
-    |> assign(:companies, Companies.list_companies())
+    |> assign(:companies, companies_with_current(Companies.list_companies(), membership))
     |> assign(:contact, contact)
     |> assign_header(contact)
     |> assign(:form, to_form(Contacts.change_contact(contact)))
@@ -122,6 +131,15 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
       linked_user && Paths.user_view(linked_user.uuid)
     )
   end
+
+  # The company list leaves out trashed companies, but a member of one must
+  # still see it selected: otherwise the select submits its prompt and the
+  # next save deletes the membership (role and department with it).
+  defp companies_with_current(companies, %{company: %Company{status: "trashed"} = company}) do
+    companies ++ [%{company | name: gettext("%{name} (in trash)", name: company.name)}]
+  end
+
+  defp companies_with_current(companies, _membership), do: companies
 
   defp assign_mirror_defaults(socket, linked_user, linked_account_path) do
     socket
@@ -167,7 +185,10 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
     allow_login = params["allow_login"] == "true"
     email = contact_params["email"]
 
-    if allow_login and blank?(email) do
+    # An already-linked contact keeps its account whatever its email now
+    # says (apply_login/4 leaves the link alone), so the email is only
+    # required when the save is what creates the link.
+    if allow_login and is_nil(socket.assigns.contact.user_uuid) and blank?(email) do
       changeset =
         socket.assigns.contact
         |> Contacts.change_contact(contact_params)
@@ -204,6 +225,7 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
          |> assign(:contact, contact)
          |> assign(:linked_user, user)
          |> assign(:linked_account_path, Paths.user_view(user.uuid))
+         |> assign(:allow_login, true)
          |> put_flash(:info, gettext("Mirror account created and linked"))}
 
       {:error, :already_linked} ->
@@ -311,6 +333,7 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
              |> assign_form_after_resolution(linked_contact, deltas.crm)
              |> assign(:linked_user, linked_user)
              |> assign(:linked_account_path, Paths.user_view(linked_user.uuid))
+             |> assign(:allow_login, true)
              |> close_conflict()
              |> put_flash(:info, resolution_flash(linked_user, deltas))}
 
@@ -357,6 +380,7 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
          |> assign(:contact, contact)
          |> assign(:linked_user, nil)
          |> assign(:linked_account_path, nil)
+         |> assign(:allow_login, false)
          |> put_flash(:info, gettext("Mirror account unlinked"))}
 
       {:error, other} ->
@@ -384,6 +408,7 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
          |> assign(:contact, linked_contact)
          |> assign(:linked_user, linked_user)
          |> assign(:linked_account_path, Paths.user_view(linked_user.uuid))
+         |> assign(:allow_login, true)
          |> assign(:show_picker, false)
          |> assign(:picker_candidates, [])
          |> put_flash(:info, link_flash(left_alone?))}
@@ -526,15 +551,11 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
           # just-saved contact) so the typed company/role/dept/login aren't lost —
           # re-saving updates, it won't create a duplicate.
           linked_user = linked_user_for(contact)
+          {warning, allow_login} = save_warning(login, allow_login)
 
           {:noreply,
            socket
-           |> put_flash(
-             :warning,
-             gettext(
-               "Contact saved, but the company link, login, or roles couldn't all be applied — please re-check and save."
-             )
-           )
+           |> put_flash(:warning, warning)
            |> assign(:contact, contact)
            |> assign(:live_action, :edit)
            |> assign_header(contact)
@@ -577,6 +598,20 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
        |> restore_form(changeset, company_uuid, role, dept, allow_login)}
   end
 
+  # The login was refused because the email is an Owner's or Admin's: say so
+  # and untick the box, or every re-save repeats the same generic warning.
+  defp save_warning({:error, :privileged_account}, _allow_login) do
+    {gettext(
+       "Contact saved, but login was not enabled: that email belongs to an account that cannot be linked from the CRM."
+     ), false}
+  end
+
+  defp save_warning(_login, allow_login) do
+    {gettext(
+       "Contact saved, but the company link, login, or roles couldn't all be applied — please re-check and save."
+     ), allow_login}
+  end
+
   # Re-assign the changeset AND the side fields (company/role/dept/login) so a
   # validation error never wipes what the user typed in those non-`@form` fields.
   defp restore_form(socket, changeset, company_uuid, role, dept, allow_login) do
@@ -589,7 +624,8 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
     |> assign(:allow_login, allow_login)
   end
 
-  # Each returns :ok | :error (logged) — they reconcile secondary state and must
+  # Each returns :ok | :error (logged; apply_login also returns
+  # {:error, :privileged_account}) — they reconcile secondary state and must
   # never raise out to do_save (which would convert a saved contact into a crash).
   defp apply_membership(contact, company_uuid, role, dept) do
     case Contacts.set_primary_company(contact, company_uuid, role, dept) do
@@ -609,15 +645,19 @@ defmodule PhoenixKitCRM.Web.ContactFormLive do
       :error
   end
 
-  defp apply_login(contact, true, email, actor_uuid) do
-    was_connected? = not is_nil(contact.user_uuid)
+  # Ticked on an already-linked contact: the link stands. Re-running the
+  # find-or-create by the (possibly edited) email would move the contact to
+  # another account, or register a new placeholder, on an unrelated save.
+  defp apply_login(%{user_uuid: uuid}, true, _email, _actor_uuid) when not is_nil(uuid), do: :ok
 
+  defp apply_login(contact, true, email, actor_uuid) do
     case Contacts.connect_user(contact, email) do
       {:ok, _linked, _status} ->
-        # Log only a genuine state change, not every re-save of an already-linked
-        # contact.
-        unless was_connected?, do: log_login("crm.contact_login_connected", contact, actor_uuid)
+        log_login("crm.contact_login_connected", contact, actor_uuid)
         :ok
+
+      {:error, :privileged_account} ->
+        {:error, :privileged_account}
 
       other ->
         Logger.warning("[CRM] connect_user failed: #{inspect(other)}")

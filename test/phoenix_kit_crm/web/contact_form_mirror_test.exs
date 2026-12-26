@@ -508,4 +508,87 @@ defmodule PhoenixKitCRM.Web.ContactFormMirrorTest do
       assert updated.user_uuid != nil
     end
   end
+
+  describe "the login box follows the mirror panel" do
+    test "Save after Create mirror account keeps the new link", %{conn: conn} do
+      contact = contact_fixture(%{"email" => "mirror-save-#{unique()}@example.test"})
+      {:ok, view, _html} = edit(conn, contact)
+
+      render_click(view, "mirror_create")
+      user_uuid = Contacts.get_contact(contact.uuid).user_uuid
+      assert user_uuid
+
+      view |> form("#contact-form", contact: %{phone: "555"}) |> render_submit()
+
+      assert Contacts.get_contact(contact.uuid).user_uuid == user_uuid
+    end
+
+    test "Save after Unlink keeps the contact unlinked", %{conn: conn} do
+      email = "mirror-unlink-#{unique()}@example.test"
+      contact = contact_fixture(%{"email" => email})
+      user = person_user_fixture(%{"email" => email})
+      {:ok, _} = Contacts.link_user(contact, user.uuid)
+
+      {:ok, view, _html} = edit(conn, contact)
+      render_click(view, "mirror_unlink")
+      view |> form("#contact-form", contact: %{phone: "555"}) |> render_submit()
+
+      assert Contacts.get_contact(contact.uuid).user_uuid == nil
+    end
+  end
+
+  describe "saving an already-linked contact" do
+    test "a changed email leaves the link alone (no re-link, no new placeholder)", %{conn: conn} do
+      email = "linked-#{unique()}@example.test"
+      contact = contact_fixture(%{"email" => email})
+      user = person_user_fixture(%{"email" => email})
+      {:ok, _} = Contacts.link_user(contact, user.uuid)
+
+      new_email = "changed-#{unique()}@example.test"
+      {:ok, view, _html} = edit(conn, contact)
+
+      view
+      |> form("#contact-form", contact: %{email: new_email}, allow_login: "true")
+      |> render_submit()
+
+      updated = Contacts.get_contact(contact.uuid)
+      assert updated.email == new_email
+      assert updated.user_uuid == user.uuid
+      refute Auth.get_user_by_email(new_email)
+    end
+
+    test "a blank email does not block the save", %{conn: conn} do
+      contact = contact_fixture(%{"email" => "blank-later-#{unique()}@example.test"})
+      user = person_user_fixture()
+      {:ok, _} = Contacts.link_user(contact, user.uuid)
+
+      {:ok, view, _html} = edit(conn, contact)
+
+      view
+      |> form("#contact-form", contact: %{email: "", phone: "777"}, allow_login: "true")
+      |> render_submit()
+
+      updated = Contacts.get_contact(contact.uuid)
+      assert updated.phone == "777"
+      assert updated.user_uuid == user.uuid
+    end
+  end
+
+  test "login refused for an Owner's or Admin's email names the cause and unticks the box",
+       %{conn: conn} do
+    admin = person_user_fixture(%{"email" => "admin-login-#{unique()}@example.test"})
+    {:ok, _} = Roles.assign_role(admin, "Admin")
+    contact = contact_fixture(%{"email" => admin.email})
+
+    {:ok, view, _html} = edit(conn, contact)
+
+    html =
+      view
+      |> form("#contact-form", contact: %{name: "Anna Kask"}, allow_login: "true")
+      |> render_submit()
+
+    assert html =~ "cannot be linked from the CRM"
+    refute has_element?(view, "input[name='allow_login'][checked]")
+    refute Contacts.get_contact(contact.uuid).user_uuid
+  end
 end
