@@ -293,6 +293,29 @@ defmodule PhoenixKitCRM.MigrationsIntegrationTest do
     end
   end
 
+  describe "V04's legacy client normalisation on a V10+ database" do
+    test "replaying the chain leaves an admin-defined `client` role and its holders alone" do
+      {:ok, _} = PhoenixKitCRM.PartyRoleTypes.ensure("client", name: "Client")
+      {:ok, both} = PhoenixKitCRM.Companies.create_company(%{"name" => "Client and customer"})
+      {:ok, only} = PhoenixKitCRM.Companies.create_company(%{"name" => "Client only"})
+      {:ok, _} = PhoenixKitCRM.PartyRoles.grant_role(both, "client")
+      {:ok, _} = PhoenixKitCRM.PartyRoles.grant_role(both, "customer")
+      {:ok, _} = PhoenixKitCRM.PartyRoles.grant_role(only, "client")
+
+      for stmt <- Migrations.up_statements(), do: Repo.query!(stmt)
+
+      roles = fn company ->
+        Repo.query!(
+          "SELECT role FROM phoenix_kit_crm_party_roles WHERE roleable_uuid = $1 ORDER BY role",
+          [Ecto.UUID.dump!(company.uuid)]
+        ).rows
+      end
+
+      assert roles.(both) == [["client"], ["customer"]]
+      assert roles.(only) == [["client"]]
+    end
+  end
+
   describe "companies.user_uuid (the new mirror link)" do
     test "the column exists, nullable, uuid" do
       %{rows: [[data_type, is_nullable]]} =
