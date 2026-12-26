@@ -412,6 +412,8 @@ defmodule PhoenixKitCRM.PartyRoleTypesTest do
       assert PartyRoleTypes.derive_key("Carrier") == "carrier"
       assert PartyRoleTypes.derive_key("Freight forwarder") == "freight_forwarder"
       assert PartyRoleTypes.derive_key("Vedaja Õ") == "vedaja_o"
+      assert PartyRoleTypes.derive_key("Edasimüüja") == "edasimuuja"
+      assert PartyRoleTypes.derive_key("Café partner") == "cafe_partner"
       assert PartyRoleTypes.derive_key("3PL partner") == "pl_partner"
       assert PartyRoleTypes.derive_key("Перевозчик") == ""
       assert PartyRoleTypes.derive_key(nil) == ""
