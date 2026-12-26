@@ -181,6 +181,25 @@ defmodule PhoenixKitCRM.InteractionsTest do
     test "returns [] for a malformed uuid" do
       assert Interactions.list_involving("not-a-uuid") == []
     end
+
+    test "hides another contact's interaction once that anchor contact is trashed" do
+      subject = contact_fixture("Party")
+      anchor = contact_fixture("Anchor")
+
+      {:ok, call} =
+        Interactions.create_interaction(interaction_attrs(anchor), [
+          %{raw_name: "Party", contact_uuid: subject.uuid}
+        ])
+
+      {:ok, own} = Interactions.create_interaction(interaction_attrs(anchor))
+      {:ok, _} = Contacts.trash_contact(anchor)
+
+      refute call.uuid in Enum.map(Interactions.list_involving(subject.uuid), & &1.uuid)
+      # The trashed contact's own page still lists its rows.
+      anchor_feed = Enum.map(Interactions.list_involving(anchor.uuid), & &1.uuid)
+      assert own.uuid in anchor_feed
+      assert call.uuid in anchor_feed
+    end
   end
 
   describe "list_for_contacts/1 + interaction_uuids_for_contact/1" do
