@@ -95,7 +95,7 @@ defmodule PhoenixKitCRM.Web.ContactsLive do
   end
 
   def handle_event("delete", %{"uuid" => uuid}, socket) do
-    with %Contact{} = c <- Contacts.get_contact(uuid), {:ok, _} <- Contacts.delete_contact(c) do
+    with %Contact{} = c <- Contacts.get_contact(uuid), {:ok, _} <- delete_trashed(c) do
       # Permanent delete cascades the contact's media folder subtree (best-effort).
       PhoenixKitCRM.Attachments.purge_media(:contact, uuid)
 
@@ -109,6 +109,18 @@ defmodule PhoenixKitCRM.Web.ContactsLive do
       _ -> {:noreply, put_flash(socket, :error, gettext("Could not delete contact"))}
     end
   end
+
+  # Only from the Trash: the button is rendered there alone, but this page
+  # subscribes to nothing, so the row may have been restored in another tab
+  # since. A contact deleted concurrently by someone else raises a stale
+  # entry error, which becomes the ordinary "Could not delete" flash.
+  defp delete_trashed(%Contact{status: "trashed"} = record) do
+    Contacts.delete_contact(record)
+  rescue
+    Ecto.StaleEntryError -> {:error, :stale}
+  end
+
+  defp delete_trashed(%Contact{}), do: {:error, :not_trashed}
 
   @impl true
   def render(assigns) do

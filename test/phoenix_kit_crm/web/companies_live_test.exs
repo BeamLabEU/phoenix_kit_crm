@@ -7,6 +7,16 @@ defmodule PhoenixKitCRM.Web.CompaniesLiveTest do
     {:ok, conn: put_test_scope(conn, fake_scope())}
   end
 
+  test "a delete event for a company that is not in the trash deletes nothing", %{conn: conn} do
+    {:ok, company} = Companies.create_company(%{"name" => "Restored Elsewhere"})
+    {:ok, view, _html} = live(conn, "/en/admin/crm/companies?filter=trashed")
+
+    html = render_click(view, "delete", %{"uuid" => company.uuid})
+
+    assert html =~ "Could not delete company"
+    assert Companies.get_company(company.uuid)
+  end
+
   test "lists active companies", %{conn: conn} do
     {:ok, _company} = Companies.create_company(%{"name" => "Globex Corporation"})
 

@@ -113,6 +113,18 @@ defmodule PhoenixKitCRM.Web.ContactsLiveTest do
     assert has_element?(view, ~s{a[href="#{admin()}/crm/contacts?filter=trashed"]})
   end
 
+  # The button lives in the Trash only, but the page subscribes to nothing:
+  # a row restored in another tab must not be hard-deleted from a stale one.
+  test "a delete event for a contact that is not in the trash deletes nothing", %{conn: conn} do
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Restored Elsewhere"})
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts?filter=trashed")
+
+    html = render_click(view, "delete", %{"uuid" => contact.uuid})
+
+    assert html =~ "Could not delete contact"
+    assert Contacts.get_contact(contact.uuid)
+  end
+
   test "trashing a contact moves it to trash and logs crm.contact_trashed",
        %{conn: conn, scope: scope} do
     {:ok, contact} = Contacts.create_contact(%{"name" => "To Be Trashed"})
