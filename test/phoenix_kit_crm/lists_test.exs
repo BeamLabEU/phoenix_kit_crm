@@ -46,6 +46,12 @@ defmodule PhoenixKitCRM.ListsTest do
       assert list.slug == "vip-customers"
     end
 
+    test "a non-Latin name romanizes into the slug instead of failing validation" do
+      assert {:ok, list} = Lists.create_list(%{"name" => "Клиенты"})
+      assert list.slug =~ ~r/^[a-z0-9][a-z0-9-]*$/
+      assert list.slug != ""
+    end
+
     test "requires name and slug" do
       assert {:error, changeset} = Lists.create_list(%{})
       assert changeset.errors[:name]
@@ -88,6 +94,24 @@ defmodule PhoenixKitCRM.ListsTest do
       list = list_fixture()
       assert {:ok, updated} = Lists.update_list(list, %{"name" => "Renamed"})
       assert updated.name == "Renamed"
+    end
+
+    test "a rename keeps the stored slug, also when the form posts it back unchanged" do
+      {:ok, list} = Lists.create_list(%{"name" => "Newsletter", "slug" => "newsletter"})
+
+      assert {:ok, renamed} =
+               Lists.update_list(list, %{"name" => "Customers 2026", "slug" => "newsletter"})
+
+      assert renamed.slug == "newsletter"
+      assert {:ok, renamed} = Lists.update_list(renamed, %{"name" => "Customers 2027"})
+      assert renamed.slug == "newsletter"
+      assert Lists.get_list_by_slug("newsletter").uuid == list.uuid
+    end
+
+    test "a slug cleared on edit is derived again from the name" do
+      {:ok, list} = Lists.create_list(%{"name" => "Old", "slug" => "old"})
+      assert {:ok, updated} = Lists.update_list(list, %{"name" => "Fresh Name", "slug" => ""})
+      assert updated.slug == "fresh-name"
     end
   end
 
