@@ -3,10 +3,11 @@ defmodule PhoenixKitCRM.SiblingTableTest do
 
   import Ecto.Query
 
+  alias Ecto.Adapters.SQL
   alias PhoenixKitCRM.SiblingTable
   alias PhoenixKitCRM.Test.Repo
 
-  defp sql(query), do: query |> then(&Ecto.Adapters.SQL.to_sql(:all, Repo, &1)) |> elem(0)
+  defp sql(query), do: query |> then(&SQL.to_sql(:all, Repo, &1)) |> elem(0)
 
   test "a string table gets the install's prefix; with none it stays bare" do
     query = from(s in "phoenix_kit_staff_people", select: s.uuid)
