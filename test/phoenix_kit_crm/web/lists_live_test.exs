@@ -2,6 +2,7 @@ defmodule PhoenixKitCRM.Web.ListsLiveTest do
   use PhoenixKitCRM.LiveCase
 
   alias PhoenixKitCRM.Lists
+  alias PhoenixKitCRM.Lists.Import
 
   setup %{conn: conn} do
     {:ok, conn: put_test_scope(conn, fake_scope())}
@@ -117,7 +118,7 @@ defmodule PhoenixKitCRM.Web.ListsLiveTest do
     {:ok, view, _html} = live(conn, "/en/admin/crm/lists")
 
     report =
-      PhoenixKitCRM.Lists.Import.import_text(
+      Import.import_text(
         "i1@example.com\ni2@example.com\ni3@example.com\ni4@example.com\n",
         list
       )
