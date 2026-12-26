@@ -112,6 +112,25 @@ defmodule PhoenixKitCRM.Web.ListsLiveTest do
     refute render(view) =~ "Live Update Me"
   end
 
+  test "an import elsewhere refreshes the subscriber count once per chunk", %{conn: conn} do
+    list = list_fixture(%{"name" => "Imported Into"})
+    {:ok, view, _html} = live(conn, "/en/admin/crm/lists")
+
+    report =
+      PhoenixKitCRM.Lists.Import.import_text(
+        "i1@example.com\ni2@example.com\ni3@example.com\ni4@example.com\n",
+        list
+      )
+
+    assert report.added == 4
+
+    # Only the chunk-level :members_imported reaches the view (the per-row
+    # :member_added is off during an import), so it must reload on it.
+    assert view
+           |> element("tr", "Imported Into")
+           |> render() =~ ~r/>\s*4\s*</
+  end
+
   test "a contact-scoped PubSub event (opt_out/opt_in) doesn't crash a mounted view", %{
     conn: conn
   } do

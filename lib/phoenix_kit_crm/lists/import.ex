@@ -215,13 +215,21 @@ defmodule PhoenixKitCRM.Lists.Import do
         ) :: {ImportReport.t(), MapSet.t()}
   def run_chunk(rows_chunk, %ContactList{} = list, opts, {%ImportReport{}, %MapSet{}} = acc) do
     members_by_email = Lists.members_by_email(list, distinct_emails(rows_chunk))
+    {%ImportReport{added: added_before}, _} = acc
 
-    process_all(
-      rows_chunk,
-      list,
-      fn attrs, email -> import_row(attrs, email, list, opts, members_by_email) end,
-      acc
-    )
+    {report, _seen} =
+      result =
+      process_all(
+        rows_chunk,
+        list,
+        fn attrs, email -> import_row(attrs, email, list, opts, members_by_email) end,
+        acc
+      )
+
+    # Each row committed in its own transaction above; one list-level event
+    # for the whole chunk instead of one reload per row on every open page.
+    Lists.broadcast_members_imported(list, report.added - added_before)
+    result
   end
 
   # ── Parsing ─────────────────────────────────────────────────────────
@@ -350,6 +358,7 @@ defmodule PhoenixKitCRM.Lists.Import do
         import_row(attrs, email, list, opts, members_by_email)
       end)
 
+    Lists.broadcast_members_imported(list, report.added)
     finalize_report(report)
   end
 
@@ -413,7 +422,11 @@ defmodule PhoenixKitCRM.Lists.Import do
       "metadata" => import_metadata(attrs)
     }
 
-    Lists.add_new_contact_to_list(contact_attrs, list, Keyword.put(opts, :source, "import"))
+    Lists.add_new_contact_to_list(
+      contact_attrs,
+      list,
+      opts |> Keyword.put(:source, "import") |> Keyword.put(:broadcast, false)
+    )
   end
 
   # Read-only counterpart to import_row/4, classifying against the ONE

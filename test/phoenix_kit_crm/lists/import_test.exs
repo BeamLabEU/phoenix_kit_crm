@@ -219,6 +219,71 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
     end
   end
 
+  describe "list events during an import" do
+    # The lists topic is global and other async tests write to it: match on
+    # this test's list uuid only.
+    test "an import sends one :members_imported event and no per-row :member_added" do
+      list = list_fixture()
+      :ok = PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_lists())
+      list_uuid = list.uuid
+
+      report = Import.import_text("a1@example.com\na2@example.com\na3@example.com\n", list)
+      assert report.added == 3
+
+      assert_receive {:crm, :members_imported,
+                      %{list_uuid: ^list_uuid, added: 3, subscriber_count: 3}}
+
+      refute_received {:crm, :member_added, %{list_uuid: ^list_uuid}}
+      refute_received {:crm, :members_imported, %{list_uuid: ^list_uuid}}
+    end
+
+    test "run_chunk/4 sends one event per chunk with that chunk's additions" do
+      list = list_fixture()
+      :ok = PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_lists())
+      list_uuid = list.uuid
+
+      rows = Import.parse_text_rows("c1@example.com\nc2@example.com\nc3@example.com\n")
+      {chunk1, chunk2} = Enum.split(rows, 2)
+
+      acc = Import.run_chunk(chunk1, list, [], Import.new_accumulator())
+      assert_receive {:crm, :members_imported, %{list_uuid: ^list_uuid, added: 2}}
+
+      _ = Import.run_chunk(chunk2, list, [], acc)
+
+      assert_receive {:crm, :members_imported,
+                      %{list_uuid: ^list_uuid, added: 1, subscriber_count: 3}}
+
+      refute_received {:crm, :member_added, %{list_uuid: ^list_uuid}}
+    end
+
+    test "a chunk that adds nothing sends nothing" do
+      list = list_fixture()
+      :ok = PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_lists())
+      list_uuid = list.uuid
+
+      _ =
+        Import.run_chunk(
+          Import.parse_text_rows("not an email\n"),
+          list,
+          [],
+          Import.new_accumulator()
+        )
+
+      refute_received {:crm, :members_imported, %{list_uuid: ^list_uuid}}
+    end
+
+    test "a manual add still sends :member_added" do
+      list = list_fixture()
+      :ok = PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_lists())
+      list_uuid = list.uuid
+
+      {:ok, _} =
+        Lists.add_new_contact_to_list(%{"name" => "M", "email" => "m1@example.com"}, list)
+
+      assert_receive {:crm, :member_added, %{list_uuid: ^list_uuid}}
+    end
+  end
+
   describe "idempotency and unsubscribed classification" do
     test "re-importing the same file is a no-op: zero new contacts, everything skipped as already_in_list" do
       list = list_fixture()

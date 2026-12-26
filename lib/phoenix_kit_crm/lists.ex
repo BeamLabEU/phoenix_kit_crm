@@ -157,6 +157,9 @@ defmodule PhoenixKitCRM.Lists do
   ## Options
     * `:source` — one of `PhoenixKitCRM.Schemas.ListMember.sources/0` (default `"manual"`)
     * `:actor_uuid` — for the activity log entry
+    * `:broadcast` — `false` skips the per-row `:member_added` event (the
+      importer sends one `:members_imported` event per committed chunk
+      instead); default `true`
 
   Returns `{:error, :already_member}` if the contact is already an active
   member, or `{:error, :email_already_in_list}` if a *different* contact
@@ -250,7 +253,10 @@ defmodule PhoenixKitCRM.Lists do
       metadata: %{"list_uuid" => list.uuid, "contact_uuid" => contact.uuid}
     )
 
-    PubSub.broadcast_list_event(:member_added, member_payload(member, updated_list))
+    if Keyword.get(opts, :broadcast, true) do
+      PubSub.broadcast_list_event(:member_added, member_payload(member, updated_list))
+    end
+
     {:ok, member}
   end
 
@@ -265,7 +271,9 @@ defmodule PhoenixKitCRM.Lists do
   Note: `add_contact_to_list/3`'s activity log + PubSub broadcast fire from
   *inside* this transaction (right before it commits, not after) — an
   acceptable, negligible-window tradeoff for reusing it here rather than
-  duplicating its insert + counter-bump logic.
+  duplicating its insert + counter-bump logic. The importer passes
+  `broadcast: false` and announces each committed chunk once instead
+  (`PhoenixKitCRM.Lists.Import`).
 
   Returns `{:error, :already_member}` / `{:error, :email_already_in_list}`
   exactly like `add_contact_to_list/3` (structurally `:already_member` can't
@@ -874,6 +882,29 @@ defmodule PhoenixKitCRM.Lists do
 
   defp contact_payload(%Contact{} = contact) do
     %{contact_uuid: contact.uuid, opted_out_at: contact.opted_out_at}
+  end
+
+  @doc """
+  Announces rows added to `list` by an import, once per committed chunk:
+  `{:crm, :members_imported, %{list_uuid:, subscriber_count:, added:}}` on
+  the lists topic. A no-op when `added` is 0. Used by
+  `PhoenixKitCRM.Lists.Import` in place of the per-row `:member_added`.
+  """
+  @spec broadcast_members_imported(ContactList.t(), non_neg_integer()) :: :ok
+  def broadcast_members_imported(%ContactList{}, 0), do: :ok
+
+  def broadcast_members_imported(%ContactList{uuid: uuid}, added) when added > 0 do
+    count =
+      ContactList
+      |> where([l], l.uuid == ^uuid)
+      |> select([l], l.subscriber_count)
+      |> repo().one()
+
+    PubSub.broadcast_list_event(:members_imported, %{
+      list_uuid: uuid,
+      subscriber_count: count,
+      added: added
+    })
   end
 
   defp member_payload(%ListMember{} = member, %ContactList{} = list) do
