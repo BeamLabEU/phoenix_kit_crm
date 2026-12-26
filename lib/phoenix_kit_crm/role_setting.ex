@@ -2,7 +2,8 @@ defmodule PhoenixKitCRM.RoleSetting do
   @moduledoc """
   Schema for CRM role settings.
 
-  Tracks whether a given role has CRM access enabled.
+  Tracks whether a given role has its CRM role page (the subtab listing
+  its holders) enabled. It grants no access.
   The primary key is the role's own UUID (foreign key to `phoenix_kit_user_roles`).
   """
 

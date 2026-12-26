@@ -1,6 +1,8 @@
 defmodule PhoenixKitCRM.RoleSettings do
   @moduledoc """
-  Context for managing which roles have CRM access enabled.
+  Context for managing which roles get a CRM role page (a subtab listing the
+  role's holders). It grants no access: using the CRM is the `crm`
+  permission in core's role permissions.
   """
 
   import Ecto.Query, warn: false
@@ -10,7 +12,7 @@ defmodule PhoenixKitCRM.RoleSettings do
   alias PhoenixKitCRM.RoleSetting
 
   @doc """
-  Lists all roles that have CRM access enabled.
+  Lists all roles that have a CRM role page enabled.
 
   Returns joined `%PhoenixKit.Users.Role{}` structs.
 
@@ -66,7 +68,7 @@ defmodule PhoenixKitCRM.RoleSettings do
   end
 
   @doc """
-  Lists all roles eligible for CRM access.
+  Lists all roles eligible for a CRM role page.
 
   Returns all non-system roles (i.e. roles where `is_system_role` is false).
 
@@ -82,7 +84,7 @@ defmodule PhoenixKitCRM.RoleSettings do
   end
 
   @doc """
-  Returns whether the given role has CRM access enabled.
+  Returns whether the given role has its CRM role page enabled.
 
   ## Examples
 
@@ -106,11 +108,10 @@ defmodule PhoenixKitCRM.RoleSettings do
   end
 
   @doc """
-  Enables or disables CRM access for a role.
+  Enables or disables a role's CRM page (the subtab listing its holders).
 
-  Upserts the setting row, logs the change (this grants or revokes CRM access
-  for everyone holding the role — the one mutation on the settings page, and
-  it was the module's only unlogged one), and triggers a sidebar refresh.
+  Upserts the setting row, logs the change, and triggers a sidebar refresh.
+  It does not grant or revoke CRM access: that is the `crm` permission.
   Pass `:actor_uuid` in `opts` so the audit entry records who flipped it.
 
   ## Examples

@@ -391,7 +391,7 @@ lib/phoenix_kit_crm/
 ├── lists.ex + lists/{import,import_report}.ex  # Contact lists, CSV/plaintext import engine
 ├── schemas/                                 # Contact, Company, CompanyMembership, Interaction,
 │                                            # InteractionParty, PartyRole, ContactList, ListMember
-├── role_setting.ex / role_settings.ex       # Which roles have CRM access
+├── role_setting.ex / role_settings.ex       # Which roles get a CRM role page (not access)
 ├── column_config.ex                    # Column catalog per scope + its TableColumns spec
 ├── migrations.ex                            # Module-owned versioned chain
 ├── soft_delete.ex / search.ex / pub_sub.ex  # Shared helpers
