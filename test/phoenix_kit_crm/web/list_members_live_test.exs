@@ -318,6 +318,36 @@ defmodule PhoenixKitCRM.Web.ListMembersLiveTest do
 
       assert html =~ "Solo Member"
     end
+
+    # Past int8 the OFFSET parameter could not be encoded at all.
+    test "a page number too large for the database falls back too", %{conn: conn} do
+      list = list_fixture()
+      contact = contact_fixture(%{"name" => "Solo Member"})
+      {:ok, _} = Lists.add_contact_to_list(contact, list)
+
+      {:ok, _view, html} =
+        live(conn, "/en/admin/crm/lists/#{list.uuid}/members?page=999999999999999999999")
+
+      assert html =~ "Solo Member"
+    end
+  end
+
+  describe "the empty table says why it is empty" do
+    test "no members, a search with no match, a filter with no match", %{conn: conn} do
+      list = list_fixture()
+      {:ok, _view, html} = live(conn, "/en/admin/crm/lists/#{list.uuid}/members")
+      assert html =~ "No members yet."
+
+      contact = contact_fixture(%{"name" => "Solo Member"})
+      {:ok, _} = Lists.add_contact_to_list(contact, list)
+
+      {:ok, _view, html} = live(conn, "/en/admin/crm/lists/#{list.uuid}/members?search=zzz")
+      assert html =~ "No members match your search."
+      refute html =~ "No members yet."
+
+      {:ok, _view, html} = live(conn, "/en/admin/crm/lists/#{list.uuid}/members?status=removed")
+      assert html =~ "No members match this filter."
+    end
   end
 
   describe "apply list locale to contacts" do

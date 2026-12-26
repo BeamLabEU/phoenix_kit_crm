@@ -86,6 +86,9 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
      |> assign_new(:attendee_minutes, fn -> %{} end)
      # The row being edited in the composer (nil = composing a new one).
      |> assign_new(:editing_uuid, fn -> nil end)
+     # A copy of that row taken when the edit opened: the feed shows only the
+     # newest rows, so a reload while the drawer is open can push it out.
+     |> assign_new(:editing_row, fn -> nil end)
      |> assign_new(:edit_logged, fn -> %{} end)
      |> assign_new(:edit_billable, fn -> false end)
      |> assign_new(:ledger_read_failed, fn -> false end)
@@ -112,6 +115,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
      |> assign(:staff_enabled, StaffLink.enabled?())
      |> assign(:storage_enabled, storage_enabled?())
      |> assign_new(:show_feed, fn -> true end)
+     |> assign_new(:feed_truncated, fn -> false end)
      |> assign_new(:show_composer, fn -> true end)
      |> maybe_allow_upload()
      |> maybe_reload_interactions()
@@ -176,26 +180,35 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
     end
   end
 
+  # Every feed shows the newest @feed_limit rows; one extra is read to know
+  # whether older ones exist (the note under the feed says so).
+  @feed_limit 100
+
+  defp feed_limit, do: @feed_limit
+
   defp load_interactions(socket) do
-    interactions =
+    fetched =
       case {socket.assigns[:project_uuid], socket.assigns.anchor_kind} do
         # The project's own, and what other projects logged with the same
         # client (the anchor is the client company): a project split off
         # from another still reads the meetings its tasks point at.
         {project_uuid, kind} when is_binary(project_uuid) ->
           Interactions.list_for_project(project_uuid,
-            limit: 100,
+            limit: @feed_limit + 1,
             client: if(kind == :company, do: socket.assigns.anchor.uuid)
           )
 
         {_, :contact} ->
-          Interactions.list_involving(socket.assigns.anchor.uuid)
+          Interactions.list_involving(socket.assigns.anchor.uuid, limit: @feed_limit + 1)
 
         {_, :company} ->
           Interactions.list_for_company(socket.assigns.anchor.uuid,
-            scope: socket.assigns.feed_scope
+            scope: socket.assigns.feed_scope,
+            limit: @feed_limit + 1
           )
       end
+
+    interactions = Enum.take(fetched, @feed_limit)
 
     interaction_files =
       if socket.assigns[:storage_enabled],
@@ -204,6 +217,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
     socket
     |> assign(:interactions, interactions)
+    |> assign(:feed_truncated, length(fetched) > @feed_limit)
     |> assign(:other_projects, other_projects(socket.assigns[:project_uuid], interactions))
     |> assign(:recent_parties, recent_parties(socket.assigns, interactions))
     |> assign(:interaction_files, interaction_files)
@@ -601,10 +615,14 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
     |> load_interactions()
   end
 
+  # The row must be in this feed (a forged uuid edits nothing), but the edit
+  # is built on a fresh read: the drawer's copy of the feed is frozen at open
+  # time, so the row may have been edited or deleted since.
   defp update_interaction(socket, occurred_at) do
     uuid = socket.assigns.editing_uuid
 
-    with %Interaction{} = i <- Enum.find(socket.assigns.interactions, &(&1.uuid == uuid)),
+    with %Interaction{} <- feed_row(socket.assigns, uuid),
+         {:fresh, %Interaction{} = i} <- {:fresh, Interactions.get_interaction(uuid)},
          attrs =
            %{
              "interaction_type" => socket.assigns.c_type,
@@ -625,10 +643,17 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
        |> load_interactions()
        |> done()}
     else
+      {:fresh, nil} -> {:noreply, assign(socket, :save_error, gone_error())}
       {:error, changeset} -> {:noreply, assign(socket, :save_error, changeset_message(changeset))}
       _ -> {:noreply, assign(socket, :save_error, default_save_error())}
     end
+  rescue
+    # Deleted between the read above and the write.
+    _e in Ecto.StaleEntryError -> {:noreply, assign(socket, :save_error, gone_error())}
   end
+
+  defp gone_error,
+    do: gettext("This interaction no longer exists: someone deleted it. Your text is still here.")
 
   # The CRM row has committed even when a ledger write fails. Keep its
   # identity and typed fields so retry saves amend it rather than creating
@@ -785,8 +810,8 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
   defp status_error(_assigns, _at), do: nil
 
-  defp existing_metadata(%{editing_uuid: uuid, interactions: rows}) do
-    case Enum.find(rows, &(&1.uuid == uuid)) do
+  defp existing_metadata(%{editing_uuid: uuid} = assigns) do
+    case feed_row(assigns, uuid) do
       %Interaction{metadata: m} when is_map(m) -> m
       _ -> %{}
     end
@@ -834,6 +859,21 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
     end
   end
 
+  # A row of this feed, or the row the open edit started from (it may have
+  # left the newest-rows window since; it was in the feed when opened).
+  defp feed_row(assigns, uuid) do
+    case Enum.find(assigns.interactions, &(&1.uuid == uuid)) do
+      %Interaction{} = i ->
+        i
+
+      nil ->
+        case assigns[:editing_row] do
+          %Interaction{uuid: ^uuid} = i -> i
+          _ -> nil
+        end
+    end
+  end
+
   defp load_for_edit(socket, uuid) do
     case Enum.find(socket.assigns.interactions, &(&1.uuid == uuid)) do
       %Interaction{} = i -> if owns_row?(socket, i), do: edit_row(socket, i), else: socket
@@ -846,6 +886,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
     socket
     |> assign(:editing_uuid, i.uuid)
+    |> assign(:editing_row, i)
     |> assign(:c_type, i.interaction_type)
     |> assign(:c_subject, i.subject || "")
     |> assign(:c_body, i.body || "")
@@ -922,6 +963,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
   defp reset_composer(socket) do
     socket
     |> assign(:editing_uuid, nil)
+    |> assign(:editing_row, nil)
     |> assign(:staged_parties, [])
     |> assign(:staged_files, [])
     |> assign(:c_type, if(socket.assigns.project_mode, do: "meeting", else: "note"))
@@ -1045,7 +1087,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
   defp saved_parties(assigns, uuid) do
     me = me_party(assigns[:current_user_uuid], assigns[:current_user_name])
 
-    case Enum.find(assigns.interactions, &(&1.uuid == uuid)) do
+    case feed_row(assigns, uuid) do
       %Interaction{parties: parties} when is_list(parties) ->
         Enum.map(parties, &saved_party(&1, me, assigns[:current_user_name]))
 
@@ -2335,6 +2377,13 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
           </div>
         </li>
       </ol>
+      <p
+        :if={@show_feed and @feed_truncated}
+        id="crm-interactions-truncated"
+        class="text-xs text-base-content/60"
+      >
+        {gettext("Showing the newest %{count} interactions.", count: feed_limit())}
+      </p>
     </div>
     """
   end

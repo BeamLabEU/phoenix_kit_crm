@@ -322,6 +322,17 @@ defmodule PhoenixKitCRM.Migrations do
       """
       DO $$
       BEGIN
+        -- Pre-V10 databases only. `up/1` replays every version, and from V10
+        -- roles are data: `client` is then a valid admin-defined key, and
+        -- replaying this would delete or rename every holder of it.
+        IF EXISTS (
+          SELECT 1 FROM pg_class t JOIN pg_namespace n ON n.oid = t.relnamespace
+          WHERE t.relname = 'phoenix_kit_crm_party_role_types'
+            AND n.nspname = '#{prefix}' AND t.relkind = 'r'
+        ) THEN
+          RETURN;
+        END IF;
+
         -- Drop the legacy row only when it is genuinely redundant: the party
         -- already holds a LIVE `customer`, or the legacy row is itself
         -- dormant. Testing merely that SOME `customer` exists would delete an

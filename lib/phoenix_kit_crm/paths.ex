@@ -14,6 +14,7 @@ defmodule PhoenixKitCRM.Paths do
   def role(""), do: raise(ArgumentError, "role_uuid must not be empty")
   def role(role_uuid) when is_binary(role_uuid), do: Routes.path("#{@base}/role/#{role_uuid}")
   def settings, do: Routes.path(@settings_base)
+  def role_access, do: Routes.path(@settings_base) <> "?tab=roles"
 
   # ── Party roles (under Settings → CRM) ──────────────────────────────
   def party_roles, do: Routes.path(@settings_base) <> "?tab=party-roles"

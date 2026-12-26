@@ -164,7 +164,7 @@ defmodule PhoenixKitCRM.Web.SettingsLive do
         {:noreply,
          socket
          |> put_flash(:info, gettext("Role access updated"))
-         |> push_navigate(to: Paths.settings())}
+         |> push_navigate(to: Paths.role_access())}
 
       _ ->
         {:noreply, put_flash(socket, :error, gettext("Failed to update role access"))}
@@ -221,7 +221,7 @@ defmodule PhoenixKitCRM.Web.SettingsLive do
             {gettext("Role Access")}
           </h2>
           <p class="text-base-content/70 text-sm">
-            {gettext("Choose which roles can access the CRM module. Owner and Admin always have access.")}
+            {gettext("Choose which roles get a CRM page listing the users who hold them. This does not grant access to the CRM: that is the CRM permission under Roles > Permissions.")}
           </p>
 
           <div class="divider"></div>

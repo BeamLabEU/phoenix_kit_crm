@@ -11,7 +11,7 @@ defmodule PhoenixKitCRM.Web.ListsLive do
   # :contact_opt_in) that don't touch anything this index page renders
   # (name/slug/subscribable/status/subscriber_count) — reload only for the
   # events that can actually change one of those.
-  @list_events ~w(list_created list_updated list_archived list_unarchived list_recounted member_added member_removed)a
+  @list_events ~w(list_created list_updated list_archived list_unarchived list_recounted member_added member_removed members_imported)a
 
   @impl true
   def mount(_params, _session, socket) do

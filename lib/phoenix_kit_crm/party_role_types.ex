@@ -389,6 +389,9 @@ defmodule PhoenixKitCRM.PartyRoleTypes do
   def derive_key(name) when is_binary(name) do
     name
     |> String.normalize(:nfd)
+    # Drop the combining marks NFD split off, or every accent inside a word
+    # becomes an underscore ("Edasimüüja" -> "edasimu_u_ja").
+    |> String.replace(~r/\p{Mn}+/u, "")
     |> String.downcase()
     |> String.replace(~r/[^a-z0-9]+/, "_")
     |> String.trim("_")

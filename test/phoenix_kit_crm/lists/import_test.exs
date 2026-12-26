@@ -36,7 +36,8 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
                unsubscribed: 0,
                no_email: 0,
                invalid_email: 0,
-               duplicate_in_file: 0
+               duplicate_in_file: 0,
+               invalid_row: 0
              }
 
       assert length(report.rows) == 2
@@ -158,6 +159,31 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
       assert report.created == 1
     end
 
+    test "a semicolon- or tab-separated file is read with its own separator" do
+      list = list_fixture()
+
+      report = Import.import_csv("email;name\nsemi@example.com;Semi Colon\n", list)
+      assert report.created == 1
+
+      report = Import.import_csv("email\tname\ntab@example.com\tTab Bed\n", list)
+      assert report.created == 1
+
+      names = list |> Lists.list_members() |> Enum.map(& &1.contact.name) |> Enum.sort()
+      assert names == ["Semi Colon", "Tab Bed"]
+    end
+
+    test "a row the contact changeset refuses for its name is not an invalid email" do
+      list = list_fixture()
+      csv = "email,name\nlong@example.com,#{String.duplicate("n", 300)}\n"
+
+      report = Import.import_csv(csv, list)
+
+      assert report.created == 0
+      assert report.skipped.invalid_row == 1
+      assert report.skipped.invalid_email == 0
+      assert [%{reason: :invalid_row}] = report.rows
+    end
+
     test "empty content returns an empty report" do
       list = list_fixture()
       assert Import.import_csv("", list) == %ImportReport{}
@@ -190,6 +216,71 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
       report = Import.import_text(text, list)
       assert report.created == 1
       assert report.skipped.invalid_email == 1
+    end
+  end
+
+  describe "list events during an import" do
+    # The lists topic is global and other async tests write to it: match on
+    # this test's list uuid only.
+    test "an import sends one :members_imported event and no per-row :member_added" do
+      list = list_fixture()
+      :ok = PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_lists())
+      list_uuid = list.uuid
+
+      report = Import.import_text("a1@example.com\na2@example.com\na3@example.com\n", list)
+      assert report.added == 3
+
+      assert_receive {:crm, :members_imported,
+                      %{list_uuid: ^list_uuid, added: 3, subscriber_count: 3}}
+
+      refute_received {:crm, :member_added, %{list_uuid: ^list_uuid}}
+      refute_received {:crm, :members_imported, %{list_uuid: ^list_uuid}}
+    end
+
+    test "run_chunk/4 sends one event per chunk with that chunk's additions" do
+      list = list_fixture()
+      :ok = PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_lists())
+      list_uuid = list.uuid
+
+      rows = Import.parse_text_rows("c1@example.com\nc2@example.com\nc3@example.com\n")
+      {chunk1, chunk2} = Enum.split(rows, 2)
+
+      acc = Import.run_chunk(chunk1, list, [], Import.new_accumulator())
+      assert_receive {:crm, :members_imported, %{list_uuid: ^list_uuid, added: 2}}
+
+      _ = Import.run_chunk(chunk2, list, [], acc)
+
+      assert_receive {:crm, :members_imported,
+                      %{list_uuid: ^list_uuid, added: 1, subscriber_count: 3}}
+
+      refute_received {:crm, :member_added, %{list_uuid: ^list_uuid}}
+    end
+
+    test "a chunk that adds nothing sends nothing" do
+      list = list_fixture()
+      :ok = PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_lists())
+      list_uuid = list.uuid
+
+      _ =
+        Import.run_chunk(
+          Import.parse_text_rows("not an email\n"),
+          list,
+          [],
+          Import.new_accumulator()
+        )
+
+      refute_received {:crm, :members_imported, %{list_uuid: ^list_uuid}}
+    end
+
+    test "a manual add still sends :member_added" do
+      list = list_fixture()
+      :ok = PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_lists())
+      list_uuid = list.uuid
+
+      {:ok, _} =
+        Lists.add_new_contact_to_list(%{"name" => "M", "email" => "m1@example.com"}, list)
+
+      assert_receive {:crm, :member_added, %{list_uuid: ^list_uuid}}
     end
   end
 
@@ -308,7 +399,7 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
   describe "ImportReport" do
     test "default struct has zeroed counters and the full skip-reason map" do
       assert %ImportReport{created: 0, added: 0, rows: []} = %ImportReport{}
-      assert map_size(%ImportReport{}.skipped) == 5
+      assert map_size(%ImportReport{}.skipped) == 6
     end
   end
 
@@ -332,6 +423,14 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
 
       assert Lists.list_members(list) == []
       assert Repo.aggregate(Contact, :count, :uuid) == count_before
+    end
+
+    test "csv_email_column?/1 says whether the header names an email column" do
+      assert Import.csv_email_column?("Email,Name\na@example.com,A\n")
+      assert Import.csv_email_column?("\uFEFFemail;name\n")
+      refute Import.csv_email_column?("a@example.com,A\nb@example.com,B\n")
+      refute Import.csv_email_column?("")
+      refute Import.csv_email_column?("email,name\n\"unterminated,A\n")
     end
 
     test "return [] for malformed CSV instead of raising NimbleCSV.ParseError" do
@@ -439,7 +538,8 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
                unsubscribed: 1,
                no_email: 1,
                invalid_email: 1,
-               duplicate_in_file: 1
+               duplicate_in_file: 1,
+               invalid_row: 0
              }
 
       by_line = Map.new(report.rows, &{&1.line, &1})

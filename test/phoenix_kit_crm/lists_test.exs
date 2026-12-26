@@ -46,6 +46,12 @@ defmodule PhoenixKitCRM.ListsTest do
       assert list.slug == "vip-customers"
     end
 
+    test "a non-Latin name romanizes into the slug instead of failing validation" do
+      assert {:ok, list} = Lists.create_list(%{"name" => "Клиенты"})
+      assert list.slug =~ ~r/^[a-z0-9][a-z0-9-]*$/
+      assert list.slug != ""
+    end
+
     test "requires name and slug" do
       assert {:error, changeset} = Lists.create_list(%{})
       assert changeset.errors[:name]
@@ -88,6 +94,24 @@ defmodule PhoenixKitCRM.ListsTest do
       list = list_fixture()
       assert {:ok, updated} = Lists.update_list(list, %{"name" => "Renamed"})
       assert updated.name == "Renamed"
+    end
+
+    test "a rename keeps the stored slug, also when the form posts it back unchanged" do
+      {:ok, list} = Lists.create_list(%{"name" => "Newsletter", "slug" => "newsletter"})
+
+      assert {:ok, renamed} =
+               Lists.update_list(list, %{"name" => "Customers 2026", "slug" => "newsletter"})
+
+      assert renamed.slug == "newsletter"
+      assert {:ok, renamed} = Lists.update_list(renamed, %{"name" => "Customers 2027"})
+      assert renamed.slug == "newsletter"
+      assert Lists.get_list_by_slug("newsletter").uuid == list.uuid
+    end
+
+    test "a slug cleared on edit is derived again from the name" do
+      {:ok, list} = Lists.create_list(%{"name" => "Old", "slug" => "old"})
+      assert {:ok, updated} = Lists.update_list(list, %{"name" => "Fresh Name", "slug" => ""})
+      assert updated.slug == "fresh-name"
     end
   end
 
@@ -789,6 +813,40 @@ defmodule PhoenixKitCRM.ListsTest do
 
       # Fewer than 2 valid uuids left — no overlap to compute.
       assert Lists.list_overlap([list_a.uuid, "not-a-uuid"]) == []
+    end
+
+    test "the same email on two lists overlaps even when each list holds its own contact" do
+      list_a = list_fixture()
+      list_b = list_fixture()
+
+      # Every UI and import add creates a new contact, so one person on two
+      # lists is two contacts that share an address (case may differ).
+      {:ok, {ada_a, _}} =
+        Lists.add_new_contact_to_list(%{"name" => "Ada A", "email" => "Ada@example.com"}, list_a)
+
+      {:ok, {ada_b, _}} =
+        Lists.add_new_contact_to_list(%{"name" => "Ada B", "email" => "ada@example.com"}, list_b)
+
+      {:ok, _} =
+        Lists.add_new_contact_to_list(%{"name" => "Bob", "email" => "bob@example.com"}, list_a)
+
+      overlap = Lists.list_overlap([list_a.uuid, list_b.uuid]) |> Enum.map(& &1.uuid)
+      assert Enum.sort(overlap) == Enum.sort([ada_a.uuid, ada_b.uuid])
+    end
+
+    test "a trashed contact's membership does not count toward an email overlap" do
+      list_a = list_fixture()
+      list_b = list_fixture()
+
+      {:ok, {_, _}} =
+        Lists.add_new_contact_to_list(%{"name" => "Eve A", "email" => "eve@example.com"}, list_a)
+
+      {:ok, {eve_b, _}} =
+        Lists.add_new_contact_to_list(%{"name" => "Eve B", "email" => "eve@example.com"}, list_b)
+
+      {:ok, _} = Contacts.trash_contact(eve_b)
+
+      assert Lists.list_overlap([list_a.uuid, list_b.uuid]) == []
     end
 
     test "trashed contacts are excluded from the overlap report" do

@@ -28,6 +28,8 @@ defmodule PhoenixKitCRM.Web.SettingsLiveTest do
              render_click(view, "toggle_role", %{"role_uuid" => role.uuid, "value" => "on"})
 
     assert to =~ "/admin/settings/crm"
+    # Back on the Role Access tab, not General.
+    assert to =~ "?tab=roles"
     assert RoleSettings.enabled?(role.uuid)
     # Granting a role CRM access was the module's only unlogged mutation.
     assert_activity_logged("crm.role_access_enabled", resource_uuid: role.uuid)
