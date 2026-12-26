@@ -1266,7 +1266,7 @@ msgstr ""
 
 #: lib/phoenix_kit_crm/web/comparison_live.ex:200
 #, elixir-autogen, elixir-format
-msgid "No contacts are subscribed to all selected lists."
+msgid "No email address is subscribed to all selected lists."
 msgstr ""
 
 #: lib/phoenix_kit_crm/web/contacts_live.ex:309
@@ -1424,12 +1424,12 @@ msgstr ""
 
 #: lib/phoenix_kit_crm/web/companies_live.ex:467
 #, elixir-autogen, elixir-format
-msgid "Permanently delete this company? This cannot be undone."
+msgid "Permanently delete this company, the interactions logged on it and their files? This cannot be undone."
 msgstr ""
 
 #: lib/phoenix_kit_crm/web/contacts_live.ex:466
 #, elixir-autogen, elixir-format
-msgid "Permanently delete this contact? This cannot be undone."
+msgid "Permanently delete this contact, the interactions logged on it and their files? This cannot be undone."
 msgstr ""
 
 #: lib/phoenix_kit_crm/activity_labels.ex:29
@@ -1448,7 +1448,7 @@ msgstr ""
 
 #: lib/phoenix_kit_crm/web/comparison_live.ex:166
 #, elixir-autogen, elixir-format
-msgid "Pick 2 or more lists to see contacts subscribed to all of them."
+msgid "Pick 2 or more lists to see the contacts whose email address is subscribed to all of them."
 msgstr ""
 
 #: lib/phoenix_kit_crm/web/contact_form_live.ex:721
@@ -3290,4 +3290,9 @@ msgstr ""
 #: lib/phoenix_kit_crm/web/interactions_component.ex:642
 #, elixir-autogen, elixir-format
 msgid "This interaction no longer exists: someone deleted it. Your text is still here."
+msgstr ""
+
+#: lib/phoenix_kit_crm/web/interactions_component.ex
+#, elixir-autogen, elixir-format
+msgid "Showing the newest %{count} interactions."
 msgstr ""
