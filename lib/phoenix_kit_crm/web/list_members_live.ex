@@ -20,6 +20,7 @@ defmodule PhoenixKitCRM.Web.ListMembersLive do
   alias PhoenixKitCRM.Schemas.{Contact, ListMember}
 
   @page_size 25
+  @max_page 1_000_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -285,12 +286,24 @@ defmodule PhoenixKitCRM.Web.ListMembersLive do
   # param falls back too rather than raising in Integer.parse/1.
   defp parse_page(param) when is_binary(param) do
     case Integer.parse(param) do
-      {n, _rest} -> max(n, 1)
+      # Capped too: the page feeds the SQL OFFSET, and a number past int8
+      # cannot be encoded. A page past the end redirects back to page 1.
+      {n, _rest} -> n |> max(1) |> min(@max_page)
       :error -> 1
     end
   end
 
   defp parse_page(_), do: 1
+
+  # The unfiltered empty list is "no members"; a search or a status filter
+  # that emptied the table says so instead.
+  defp members_empty_title(search, filter) do
+    cond do
+      String.trim(search || "") != "" -> gettext("No members match your search.")
+      filter not in [nil, "all"] -> gettext("No members match this filter.")
+      true -> gettext("No members yet.")
+    end
+  end
 
   defp blank_add_form,
     do: to_form(%{"email" => "", "name" => "", "locale" => ""}, as: :add_member)
@@ -584,7 +597,7 @@ defmodule PhoenixKitCRM.Web.ListMembersLive do
       <.empty_state
         :if={@members == []}
         icon="hero-users"
-        title={gettext("No members yet.")}
+        title={members_empty_title(@search, @filter)}
         variant="card"
       />
 

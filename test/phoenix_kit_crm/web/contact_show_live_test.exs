@@ -141,6 +141,91 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     assert Interactions.get_interaction(spilled.uuid)
   end
 
+  # Newest-first feed, one row per minute going back from now.
+  defp log_interactions(contact, n, prefix) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    for k <- 1..n do
+      {:ok, i} =
+        Interactions.create_interaction(%{
+          "contact_uuid" => contact.uuid,
+          "interaction_type" => "call",
+          "subject" => "#{prefix} #{k}",
+          "occurred_at" => DateTime.add(now, -k * 60, :second)
+        })
+
+      i
+    end
+  end
+
+  test "the contact feed shows the newest 100 interactions and says so", %{conn: conn} do
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Busy Contact"})
+    rows = log_interactions(contact, 101, "Call")
+    oldest = List.last(rows)
+
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}?tab=interactions")
+
+    assert has_element?(
+             view,
+             "#crm-interactions-truncated",
+             "Showing the newest 100 interactions."
+           )
+
+    assert has_element?(view, "#crm-interaction-#{hd(rows).uuid}")
+    refute has_element?(view, "#crm-interaction-#{oldest.uuid}")
+  end
+
+  test "a short feed has no truncation note", %{conn: conn} do
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Quiet Contact"})
+    log_interactions(contact, 2, "Call")
+
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}?tab=interactions")
+
+    refute has_element?(view, "#crm-interactions-truncated")
+  end
+
+  test "an edit still saves after newer rows push its interaction out of the feed",
+       %{conn: conn} do
+    # The save stamps the actor, which must be a real user.
+    {:ok, user} =
+      Auth.register_user(%{
+        "email" => "editor-#{System.unique_integer([:positive])}@example.test",
+        "password" => "Sup3rSecret!24"
+      })
+
+    conn = put_test_scope(conn, fake_scope(user_uuid: user.uuid))
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Editing Contact"})
+    rows = log_interactions(contact, 100, "Old")
+    oldest = List.last(rows)
+    target = "#crm-interactions-#{contact.uuid}"
+
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}?tab=interactions")
+
+    view |> with_target(target) |> render_click("edit_interaction", %{"uuid" => oldest.uuid})
+
+    # A newer interaction logged elsewhere reloads the feed; the edited row
+    # is now the 101st and leaves it.
+    {:ok, _} =
+      Interactions.create_interaction(%{
+        "contact_uuid" => contact.uuid,
+        "interaction_type" => "call",
+        "subject" => "Brand new",
+        "occurred_at" => DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+
+    _ = render(view)
+    _ = render(view)
+    refute has_element?(view, "#crm-interaction-#{oldest.uuid}")
+
+    view
+    |> element("form[phx-change=composer_change]")
+    |> render_change(%{"interaction" => %{"subject" => "Edited old"}})
+
+    view |> element("button[phx-click=save_interaction]") |> render_click()
+
+    assert Interactions.get_interaction(oldest.uuid).subject == "Edited old"
+  end
+
   test "renders the contact's name", %{conn: conn} do
     {:ok, contact} = Contacts.create_contact(%{"name" => "Grace Hopper"})
 

@@ -7,6 +7,28 @@ defmodule PhoenixKitCRM.Web.CompaniesLiveTest do
     {:ok, conn: put_test_scope(conn, fake_scope())}
   end
 
+  test "the permanent-delete confirm says the interactions and their files go too",
+       %{conn: conn} do
+    {:ok, company} = Companies.create_company(%{"name" => "Trashed One"})
+    {:ok, _} = Companies.trash_company(company)
+    {:ok, view, _html} = live(conn, "/en/admin/crm/companies?filter=trashed")
+
+    assert has_element?(
+             view,
+             ~s{[phx-click="delete"][data-confirm="Permanently delete this company, the interactions logged on it and their files? This cannot be undone."]}
+           )
+  end
+
+  test "a delete event for a company that is not in the trash deletes nothing", %{conn: conn} do
+    {:ok, company} = Companies.create_company(%{"name" => "Restored Elsewhere"})
+    {:ok, view, _html} = live(conn, "/en/admin/crm/companies?filter=trashed")
+
+    html = render_click(view, "delete", %{"uuid" => company.uuid})
+
+    assert html =~ "Could not delete company"
+    assert Companies.get_company(company.uuid)
+  end
+
   test "lists active companies", %{conn: conn} do
     {:ok, _company} = Companies.create_company(%{"name" => "Globex Corporation"})
 

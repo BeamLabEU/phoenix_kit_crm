@@ -102,7 +102,7 @@ defmodule PhoenixKitCRM.Web.CompaniesLive do
 
   def handle_event("delete", %{"uuid" => uuid}, socket) do
     with %Company{} = c <- Companies.get_company(uuid),
-         {:ok, _} <- Companies.delete_company(c) do
+         {:ok, _} <- delete_trashed(c) do
       # Permanent delete cascades the company's media folder subtree (best-effort).
       PhoenixKitCRM.Attachments.purge_media(:company, uuid)
 
@@ -116,6 +116,18 @@ defmodule PhoenixKitCRM.Web.CompaniesLive do
       _ -> {:noreply, put_flash(socket, :error, gettext("Could not delete company"))}
     end
   end
+
+  # Only from the Trash: the button is rendered there alone, but this page
+  # subscribes to nothing, so the row may have been restored in another tab
+  # since. A company deleted concurrently by someone else raises a stale
+  # entry error, which becomes the ordinary "Could not delete" flash.
+  defp delete_trashed(%Company{status: "trashed"} = record) do
+    Companies.delete_company(record)
+  rescue
+    Ecto.StaleEntryError -> {:error, :stale}
+  end
+
+  defp delete_trashed(%Company{}), do: {:error, :not_trashed}
 
   @impl true
   def render(assigns) do
@@ -464,7 +476,7 @@ defmodule PhoenixKitCRM.Web.CompaniesLive do
           phx-click="delete"
           phx-value-uuid={@company.uuid}
           phx-disable-with={gettext("Deleting…")}
-          data-confirm={gettext("Permanently delete this company? This cannot be undone.")}
+          data-confirm={gettext("Permanently delete this company, the interactions logged on it and their files? This cannot be undone.")}
           icon="hero-x-circle"
           label={gettext("Delete permanently")}
           variant="error"

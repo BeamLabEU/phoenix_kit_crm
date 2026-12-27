@@ -39,7 +39,13 @@ defmodule PhoenixKitCRM do
 
   @impl PhoenixKit.Module
   def enable_system do
-    Settings.update_boolean_setting_with_module(@enabled_setting, true, module_key())
+    # The boot-time registration of the role subtabs is a no-op while the
+    # module is off, so a node that booted with it off registers them here.
+    with {:ok, _} = ok <-
+           Settings.update_boolean_setting_with_module(@enabled_setting, true, module_key()) do
+      refresh_sidebar()
+      ok
+    end
   end
 
   @impl PhoenixKit.Module

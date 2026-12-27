@@ -44,6 +44,14 @@ defmodule PhoenixKitCRM.Web.CompanyFormLive do
              |> put_flash(:error, gettext("Company not found"))
              |> push_navigate(to: Paths.companies())}
 
+          # The form has no "trashed" status, so a save would quietly restore
+          # the company past restore_company/1.
+          %Company{status: "trashed"} = company ->
+            {:noreply,
+             socket
+             |> put_flash(:error, gettext("Restore this company before editing it."))
+             |> push_navigate(to: Paths.company(company.uuid))}
+
           company ->
             {:noreply, assign_form(socket, company)}
         end

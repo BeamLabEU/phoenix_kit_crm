@@ -141,6 +141,57 @@ defmodule PhoenixKitCRM.Web.ProjectClientEditTest do
     assert render(view) =~ ~s(name="attendee_minutes[staff_person:#{staff_uuid}]")
   end
 
+  test "Save changes on a row deleted meanwhile says so instead of crashing", %{conn: conn} do
+    {:ok, user} =
+      Auth.register_user(%{
+        "email" => "gone-#{System.unique_integer([:positive])}@example.test",
+        "password" => "Sup3rSecret!24"
+      })
+
+    {:ok, company} = Companies.create_company(%{"name" => "Vanishing Co"})
+
+    {:ok, call} =
+      Interactions.create_interaction(%{
+        "company_uuid" => company.uuid,
+        "interaction_type" => "call",
+        "subject" => "Doomed call",
+        "occurred_at" => DateTime.utc_now(),
+        "project_uuid" => @project,
+        "owner_user_uuid" => user.uuid
+      })
+
+    conn = put_test_scope(conn, fake_scope(user_uuid: user.uuid))
+
+    {:ok, view, _html} =
+      live_isolated(conn, ProjectClientLive,
+        session: %{
+          "project_uuid" => @project,
+          "config" => %{"company_uuid" => company.uuid},
+          "can_write" => true,
+          "current_user_uuid" => user.uuid,
+          "locale" => "en"
+        }
+      )
+
+    view
+    |> with_target("#crm-project-interactions-#{@project}")
+    |> render_click("edit_interaction", %{"uuid" => call.uuid})
+
+    composer = "#" <> composer_id(render(view))
+
+    # Someone else deletes it while the drawer is open.
+    {:ok, _} = Interactions.delete_interaction(Interactions.get_interaction(call.uuid))
+
+    view
+    |> with_target(composer)
+    |> render_change("composer_change", %{"interaction" => %{"subject" => "Typed text"}})
+
+    html = view |> with_target(composer) |> render_click("save_interaction", %{})
+
+    assert html =~ "no longer exists"
+    assert Process.alive?(view.pid)
+  end
+
   defp composer_id(html) do
     [_, id] = Regex.run(~r/id="(crm-project-composer-[^"]+-\d+)"/, html)
     id
