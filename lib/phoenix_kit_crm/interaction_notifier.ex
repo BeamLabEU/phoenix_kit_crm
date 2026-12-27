@@ -18,6 +18,7 @@ defmodule PhoenixKitCRM.InteractionNotifier do
 
   alias PhoenixKit.RepoHelper
   alias PhoenixKitCRM.Schemas.{Contact, Interaction}
+  alias PhoenixKitCRM.SiblingTable
 
   @doc """
   The users behind an interaction's parties — the staff people's and the
@@ -47,6 +48,7 @@ defmodule PhoenixKitCRM.InteractionNotifier do
       where: not is_nil(r.user_uuid),
       select: type(r.user_uuid, UUIDv7)
     )
+    |> SiblingTable.prefixed()
     |> RepoHelper.repo().all()
   rescue
     _ -> []
