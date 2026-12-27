@@ -108,7 +108,10 @@ defmodule PhoenixKitCRM.Schemas.Company do
   def trashed?(%__MODULE__{status: @soft_delete_status}), do: true
   def trashed?(%__MODULE__{}), do: false
 
+  @doc """
+  The company's name, trimmed; a blank name reads "Untitled", the same
+  translated word core's edit-page heading shows (`PhoenixKitWeb.PageHeading`).
+  """
   @spec display_name(t()) :: String.t()
-  def display_name(%__MODULE__{name: name}) when is_binary(name) and name != "", do: name
-  def display_name(%__MODULE__{}), do: "Unnamed"
+  def display_name(%__MODULE__{name: name}), do: PhoenixKitWeb.PageHeading.display_name(name)
 end
