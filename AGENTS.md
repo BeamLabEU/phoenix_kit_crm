@@ -255,8 +255,8 @@ Repo-specific aliases: `mix test.setup` (`ecto.create` + `ecto.migrate` on
   plan across the CRM (the overview's "Planned"), the feeds
   (`list_involving/2`, `list_for_company/2`, `list_for_project/2`) return
   everything and the component splits it (`planned_rows/1` /
-  `feed_rows/1`); the component reads the newest 100 (`:limit` 101, a
-  note when more exist). A new query that forgets the status will show a future
+  `feed_rows/1`); the component reads the newest 100 records
+  (`:limit` 101, a note when more exist) and every plan, uncut. A new query that forgets the status will show a future
   meeting as the client's last contact.
 - **One layout on every page:** the feed with a "Planned" card on the
   page, the composer in a drawer the host LiveView owns

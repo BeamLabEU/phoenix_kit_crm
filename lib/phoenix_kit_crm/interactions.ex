@@ -37,6 +37,7 @@ defmodule PhoenixKitCRM.Interactions do
   ## Options
     * `:limit` — cap the rows read (newest first); same contract as
       `list_for_company/2`.
+    * `:statuses` — only these statuses, filtered before the limit.
   """
   @spec list_involving(UUIDv7.t() | String.t() | nil, keyword()) :: [Interaction.t()]
   def list_involving(contact_uuid, opts \\ []) do
@@ -60,6 +61,7 @@ defmodule PhoenixKitCRM.Interactions do
           [i, _co, ac],
           is_nil(i.contact_uuid) or i.contact_uuid == ^contact_uuid or ac.status != "trashed"
         )
+        |> filter_statuses(opts[:statuses])
         |> order_by([i], desc: i.occurred_at, desc: i.inserted_at)
         |> maybe_limit(opts[:limit])
         |> repo().all()
@@ -85,6 +87,7 @@ defmodule PhoenixKitCRM.Interactions do
       member-as-anchor, never mere party involvement, or the company would
       inherit its people's unrelated calls).
     * `:limit` — cap the rows read; same contract as `list_for_contacts/2`.
+    * `:statuses` — only these statuses, filtered before the limit.
 
   `list_for_contacts/2` remains the member-rollup primitive other consumers
   call with explicit uuids; this wraps the membership lookup and the
@@ -98,6 +101,7 @@ defmodule PhoenixKitCRM.Interactions do
 
         Interaction
         |> where(^company_scope_condition(scope, company_uuid))
+        |> filter_statuses(opts[:statuses])
         |> order_by([i], desc: i.occurred_at, desc: i.inserted_at)
         |> maybe_limit(opts[:limit])
         |> repo().all()
@@ -152,6 +156,11 @@ defmodule PhoenixKitCRM.Interactions do
         []
     end
   end
+
+  defp filter_statuses(query, nil), do: query
+
+  defp filter_statuses(query, statuses) when is_list(statuses),
+    do: where(query, [i], i.status in ^statuses)
 
   defp filter_project_rows(query, opts) do
     Enum.reduce(opts, query, fn
@@ -403,7 +412,7 @@ defmodule PhoenixKitCRM.Interactions do
 
   @doc """
   Tells every party contact's open feed that a company's soft-delete state
-  flipped — `list_involving/1` hides a trashed company's anchored rows, and
+  flipped — `list_involving/2` hides a trashed company's anchored rows, and
   without this the open pages stay stale until reload.
   """
   @spec notify_company_visibility(binary()) :: :ok
@@ -420,6 +429,32 @@ defmodule PhoenixKitCRM.Interactions do
 
     PubSub.broadcast_company_visibility(company_uuid, contact_uuids)
     notify_project_visibility(:company, company_uuid)
+  end
+
+  @doc """
+  Tells every party contact's open feed that another contact's soft-delete
+  state flipped: `list_involving/2` hides the rows anchored on a trashed
+  contact, the way it does a trashed company's. Best-effort: the contact's
+  status has already committed.
+  """
+  @spec notify_contact_visibility(binary()) :: :ok
+  def notify_contact_visibility(contact_uuid) do
+    from(p in InteractionParty,
+      join: i in Interaction,
+      on: i.uuid == p.interaction_uuid,
+      where: i.contact_uuid == ^contact_uuid,
+      where: not is_nil(p.contact_uuid) and p.contact_uuid != ^contact_uuid,
+      distinct: p.contact_uuid,
+      select: {p.interaction_uuid, p.contact_uuid}
+    )
+    |> repo().all()
+    |> Enum.each(fn {interaction_uuid, party_uuid} ->
+      PubSub.broadcast_to_contacts(:interaction_updated, interaction_uuid, [party_uuid])
+    end)
+
+    notify_project_visibility(:contact, contact_uuid)
+  rescue
+    _ -> :ok
   end
 
   @doc "Refreshes project feeds when an interaction anchor is trashed or restored."

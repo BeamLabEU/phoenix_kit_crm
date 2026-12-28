@@ -492,6 +492,27 @@ defmodule PhoenixKitCRM.InteractionsTest do
       assert Interactions.list_involving(anna.uuid) == []
     end
 
+    test "trashing or restoring an anchor contact refreshes the party contacts' open feeds" do
+      bob = contact_fixture("Anchor Bob")
+      anna = contact_fixture("Party Anna")
+
+      {:ok, %{uuid: uuid}} =
+        Interactions.create_interaction(
+          %{"contact_uuid" => bob.uuid, "interaction_type" => "call", "subject" => "Bob's"},
+          [%{raw_name: "Party Anna", contact_uuid: anna.uuid}]
+        )
+
+      PhoenixKitCRM.PubSub.subscribe(PhoenixKitCRM.PubSub.topic_contact_interactions(anna.uuid))
+
+      {:ok, trashed} = PhoenixKitCRM.Contacts.trash_contact(bob)
+      assert_receive {:crm, :interaction_updated, %{interaction_uuid: ^uuid}}
+      assert Interactions.list_involving(anna.uuid) == []
+
+      {:ok, _} = PhoenixKitCRM.Contacts.restore_contact(trashed)
+      assert_receive {:crm, :interaction_updated, %{interaction_uuid: ^uuid}}
+      assert [%{uuid: ^uuid}] = Interactions.list_involving(anna.uuid)
+    end
+
     test "list_recent includes company-anchored rows and hides trashed-company ones" do
       kept_co = company_fixture("Kept Co")
       doomed_co = company_fixture("Doomed Co")

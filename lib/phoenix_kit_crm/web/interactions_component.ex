@@ -6,7 +6,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
   The host passes exactly one anchor assign — `contact` (the original mode)
   or `company` (since V05). The composer stamps the anchor server-side, the
-  feed loads `list_involving/1` or `list_for_company/2` accordingly, and in
+  feed loads `list_involving/2` or `list_for_company/2` accordingly, and in
   company mode an `All | Company | People` scope filter splits the company's
   own interactions from the member rollup. Delete is offered only on rows
   THIS page anchors — a row that merely spills in (a party involvement, a
@@ -180,35 +180,25 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
     end
   end
 
-  # Every feed shows the newest @feed_limit rows; one extra is read to know
-  # whether older ones exist (the note under the feed says so).
+  # Every feed shows the newest @feed_limit records; one extra is read to
+  # know whether older ones exist (the note under the feed says so). Plans
+  # are read apart and never cut: the oldest is the overdue one that still
+  # waits for an outcome.
   @feed_limit 100
 
   defp feed_limit, do: @feed_limit
 
   defp load_interactions(socket) do
-    fetched =
-      case {socket.assigns[:project_uuid], socket.assigns.anchor_kind} do
-        # The project's own, and what other projects logged with the same
-        # client (the anchor is the client company): a project split off
-        # from another still reads the meetings its tasks point at.
-        {project_uuid, kind} when is_binary(project_uuid) ->
-          Interactions.list_for_project(project_uuid,
-            limit: @feed_limit + 1,
-            client: if(kind == :company, do: socket.assigns.anchor.uuid)
-          )
+    records =
+      fetch_rows(socket.assigns,
+        statuses: Interaction.statuses() -- ["planned"],
+        limit: @feed_limit + 1
+      )
 
-        {_, :contact} ->
-          Interactions.list_involving(socket.assigns.anchor.uuid, limit: @feed_limit + 1)
+    plans = fetch_rows(socket.assigns, statuses: ["planned"])
 
-        {_, :company} ->
-          Interactions.list_for_company(socket.assigns.anchor.uuid,
-            scope: socket.assigns.feed_scope,
-            limit: @feed_limit + 1
-          )
-      end
-
-    interactions = Enum.take(fetched, @feed_limit)
+    interactions =
+      Enum.sort_by(plans ++ Enum.take(records, @feed_limit), & &1.occurred_at, {:desc, DateTime})
 
     interaction_files =
       if socket.assigns[:storage_enabled],
@@ -217,12 +207,26 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
     socket
     |> assign(:interactions, interactions)
-    |> assign(:feed_truncated, length(fetched) > @feed_limit)
+    |> assign(:feed_truncated, length(records) > @feed_limit)
     |> assign(:other_projects, other_projects(socket.assigns[:project_uuid], interactions))
     |> assign(:recent_parties, recent_parties(socket.assigns, interactions))
     |> assign(:interaction_files, interaction_files)
     |> assign(:interaction_links, backlinks_for(socket, interactions))
   end
+
+  # The project's own, and what other projects logged with the same client
+  # (the anchor is the client company): a project split off from another
+  # still reads the meetings its tasks point at.
+  defp fetch_rows(%{project_uuid: project_uuid} = assigns, opts) when is_binary(project_uuid) do
+    client = if assigns.anchor_kind == :company, do: assigns.anchor.uuid
+    Interactions.list_for_project(project_uuid, [client: client] ++ opts)
+  end
+
+  defp fetch_rows(%{anchor_kind: :contact} = assigns, opts),
+    do: Interactions.list_involving(assigns.anchor.uuid, opts)
+
+  defp fetch_rows(%{anchor_kind: :company} = assigns, opts),
+    do: Interactions.list_for_company(assigns.anchor.uuid, [scope: assigns.feed_scope] ++ opts)
 
   # What points at each row — the tasks whose description carries this
   # interaction's `#` chip. Core keeps the reverse index; its resolver
@@ -875,7 +879,15 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
   end
 
   defp load_for_edit(socket, uuid) do
-    case Enum.find(socket.assigns.interactions, &(&1.uuid == uuid)) do
+    # The drawer reads the feed again as it opens, and a newer row may have
+    # pushed this one out of the window since Edit was clicked. Opening empty
+    # then would save the edit as a second interaction, so the row is read by
+    # itself; owns_row?/2 is still what decides.
+    row =
+      Enum.find(socket.assigns.interactions, &(&1.uuid == uuid)) ||
+        Interactions.get_interaction(uuid)
+
+    case row do
       %Interaction{} = i -> if owns_row?(socket, i), do: edit_row(socket, i), else: socket
       _ -> socket
     end
@@ -899,7 +911,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
     |> assign(:c_event_uuid, (i.metadata || %{})["event_uuid"] || "")
     |> assign(:c_status, i.status || "happened")
     |> assign(:c_location, i.location || "")
-    |> assign(:staged_parties, saved_parties(socket.assigns, i.uuid))
+    |> assign(:staged_parties, saved_parties(socket.assigns, i))
     |> assign(:save_error, nil)
     |> assign_logged_time(i)
   end
@@ -1084,17 +1096,13 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
   defp attendees(_assigns), do: []
 
-  defp saved_parties(assigns, uuid) do
+  defp saved_parties(assigns, %Interaction{parties: parties}) when is_list(parties) do
     me = me_party(assigns[:current_user_uuid], assigns[:current_user_name])
 
-    case feed_row(assigns, uuid) do
-      %Interaction{parties: parties} when is_list(parties) ->
-        Enum.map(parties, &saved_party(&1, me, assigns[:current_user_name]))
-
-      _ ->
-        []
-    end
+    Enum.map(parties, &saved_party(&1, me, assigns[:current_user_name]))
   end
+
+  defp saved_parties(_assigns, _row), do: []
 
   defp saved_party(p, me, name) do
     base = %{

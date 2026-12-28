@@ -175,6 +175,30 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     refute has_element?(view, "#crm-interaction-#{oldest.uuid}")
   end
 
+  test "an overdue plan older than the newest 100 records still waits on the page",
+       %{conn: conn} do
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Overdue Contact"})
+
+    {:ok, plan} =
+      Interactions.create_interaction(%{
+        "contact_uuid" => contact.uuid,
+        "interaction_type" => "meeting",
+        "subject" => "Forgotten plan",
+        "status" => "planned",
+        "occurred_at" =>
+          DateTime.utc_now() |> DateTime.add(-365, :day) |> DateTime.truncate(:second)
+      })
+
+    log_interactions(contact, 101, "Call")
+
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}?tab=interactions")
+
+    assert render(view) =~ "Forgotten plan"
+    assert has_element?(view, "#crm-interactions-truncated")
+    assert [%{uuid: uuid}] = Interactions.list_involving(contact.uuid, statuses: ["planned"])
+    assert uuid == plan.uuid
+  end
+
   test "a short feed has no truncation note", %{conn: conn} do
     {:ok, contact} = Contacts.create_contact(%{"name" => "Quiet Contact"})
     log_interactions(contact, 2, "Call")
@@ -224,6 +248,27 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     view |> element("button[phx-click=save_interaction]") |> render_click()
 
     assert Interactions.get_interaction(oldest.uuid).subject == "Edited old"
+  end
+
+  test "the drawer opens on a row that left the feed before it opened, not on an empty form",
+       %{conn: conn} do
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Raced Contact"})
+    {:ok, other} = Contacts.create_contact(%{"name" => "Other Contact"})
+    [foreign] = log_interactions(other, 1, "Foreign")
+    oldest = contact |> log_interactions(101, "Old") |> List.last()
+
+    {:ok, _} = Interactions.update_interaction(oldest, %{}, [%{raw_name: "Witness Wanda"}])
+
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}?tab=interactions")
+    refute has_element?(view, "#crm-interaction-#{oldest.uuid}")
+
+    send(view.pid, {:crm_client, :compose, editing_uuid: oldest.uuid})
+    assert view |> element("form[phx-change=composer_change]") |> render() =~ "Old 101"
+    assert render(view) =~ "Witness Wanda"
+
+    # Another record's row is still refused.
+    send(view.pid, {:crm_client, :compose, editing_uuid: foreign.uuid})
+    refute view |> element("form[phx-change=composer_change]") |> render() =~ "Foreign 1"
   end
 
   test "renders the contact's name", %{conn: conn} do
