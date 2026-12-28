@@ -198,6 +198,54 @@ defmodule PhoenixKitCRM.Web.ProjectClientLedgerTest do
     assert Enum.uniq(Enum.map(entries(), & &1.metadata["interaction_uuid"])) |> length() == 1
   end
 
+  test "a retry finds a backdated meeting older than the rows the feed shows", context do
+    now = DateTime.truncate(DateTime.utc_now(), :second)
+
+    for k <- 1..100 do
+      {:ok, _} =
+        Interactions.create_interaction(%{
+          "company_uuid" => context.row.company_uuid,
+          "project_uuid" => @project,
+          "interaction_type" => "call",
+          "occurred_at" => DateTime.add(now, -k * 60)
+        })
+    end
+
+    Agent.update(@ledger_state, &%{&1 | fail_actor: context.staff})
+    render_click(context.view, "open_composer", %{})
+    composer = composer_id(render(context.view))
+
+    context.view
+    |> with_target(composer)
+    |> render_click("stage_party", %{
+      "kind" => "staff",
+      "uuid" => context.staff,
+      "label" => "Staff attendee"
+    })
+
+    context.view
+    |> with_target(composer)
+    |> render_change("composer_change", %{
+      "interaction" => %{
+        "subject" => "Backdated meeting",
+        "occurred_at" => "2025-01-04T10:00",
+        "duration_minutes" => "60"
+      },
+      "_target" => ["interaction", "occurred_at"]
+    })
+
+    context.view |> with_target(composer) |> render_click("save_interaction", %{})
+    assert render(context.view) =~ "1 time entries could not be written"
+    assert entries() == []
+
+    Agent.update(@ledger_state, &%{&1 | fail_actor: nil})
+    context.view |> with_target(composer) |> render_click("save_interaction", %{})
+    refute render(context.view) =~ "crm-project-composer-"
+    assert [%{metadata: %{"interaction_uuid" => uuid}}] = entries()
+    assert Interactions.get_interaction(uuid).subject == "Backdated meeting"
+    assert length(Interactions.list_for_project(@project)) == 102
+  end
+
   test "a ledger read failure refuses an edit save rather than logging duplicate time", context do
     entry = seed_time(context, context.staff, false)
     Agent.update(@ledger_state, &%{&1 | fail_read: true})

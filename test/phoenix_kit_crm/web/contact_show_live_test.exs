@@ -266,6 +266,11 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     assert view |> element("form[phx-change=composer_change]") |> render() =~ "Old 101"
     assert render(view) =~ "Witness Wanda"
 
+    # A row deleted since Edit was clicked says so.
+    {:ok, _} = Interactions.delete_interaction(Interactions.get_interaction(oldest.uuid))
+    send(view.pid, {:crm_client, :compose, editing_uuid: oldest.uuid})
+    assert render(view) =~ "This interaction no longer exists: someone deleted it."
+
     # Another record's row is still refused.
     send(view.pid, {:crm_client, :compose, editing_uuid: foreign.uuid})
     refute view |> element("form[phx-change=composer_change]") |> render() =~ "Foreign 1"

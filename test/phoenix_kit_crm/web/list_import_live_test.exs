@@ -119,6 +119,22 @@ defmodule PhoenixKitCRM.Web.ListImportLiveTest do
     assert length(Lists.list_members(list)) == 2
   end
 
+  test "a CSV with an email header but a broken row is not reported as missing the column",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/en/admin/crm/lists/#{list_fixture().uuid}/import")
+
+    file =
+      file_input(view, "#crm-import-upload-form", :file, [
+        %{name: "broken.csv", content: "email,name\n\"open@example.com,A\n", type: "text/csv"}
+      ])
+
+    render_upload(file, "broken.csv")
+    html = view |> form("#crm-import-upload-form") |> render_submit()
+
+    refute html =~ "No email column found"
+    assert html =~ "No rows found in that input"
+  end
+
   test "submitting preview_upload before the upload finishes doesn't crash and consumes nothing",
        %{conn: conn} do
     list = list_fixture()

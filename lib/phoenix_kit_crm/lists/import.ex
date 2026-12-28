@@ -121,12 +121,14 @@ defmodule PhoenixKitCRM.Lists.Import do
   with the separator `parse_csv_rows/1` would pick). Without one every row
   parses with no email, so the import UI says why instead of reporting each
   row as "No email".
+
+  Only the header is read: a row further down that cannot be parsed does not
+  change the answer (`parse_csv_rows/1` returns `[]` for such a file).
   """
   @spec csv_email_column?(String.t()) :: boolean()
   def csv_email_column?(content) when is_binary(content) do
     with true <- String.valid?(content),
-         content = strip_bom(content),
-         [header | _] <- csv_parser(content).parse_string(content, skip_headers: false) do
+         [header] <- content |> strip_bom() |> csv_header() do
       Map.has_key?(header_index(header), "email")
     else
       _ -> false
@@ -280,6 +282,16 @@ defmodule PhoenixKitCRM.Lists.Import do
     ]
     |> Enum.max_by(fn {_parser, n} -> n end, fn -> {NimbleCSV.RFC4180, 0} end)
     |> elem(0)
+  end
+
+  # The first row alone, parsed lazily: nothing after it is read.
+  defp csv_header(content) do
+    parser = csv_parser(content)
+
+    [content]
+    |> parser.to_line_stream()
+    |> parser.parse_stream(skip_headers: false)
+    |> Enum.take(1)
   end
 
   defp header_index(header) do

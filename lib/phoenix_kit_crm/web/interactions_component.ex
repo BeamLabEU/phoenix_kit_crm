@@ -636,7 +636,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
              "location" => socket.assigns.c_location
            }
            |> maybe_put_occurred_at(occurred_at, socket.assigns[:tz] || "0")
-           |> put_duration(socket),
+           |> put_duration(socket, i),
          {:ok, updated} <-
            Interactions.update_interaction(i, attrs, party_inputs(socket),
              actor_uuid: socket.assigns[:current_user_uuid]
@@ -670,6 +670,9 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
       socket
       |> assign(:editing_uuid, interaction.uuid)
+      # A backdated meeting may be older than the newest rows the feed shows;
+      # without its own copy the retry would not find it.
+      |> assign(:editing_row, interaction)
       |> assign(:staged_files, [])
       |> assign_logged_time(interaction)
       |> assign(:c_billable, billable)
@@ -690,15 +693,17 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
     end)
   end
 
-  defp put_duration(attrs, %{assigns: %{project_mode: true} = assigns}) do
+  # The metadata is written whole, so it starts from the fresh row, not from
+  # the feed's copy.
+  defp put_duration(attrs, %{assigns: %{project_mode: true} = assigns}, row) do
     attrs
     |> Map.put("duration_minutes", parse_minutes(assigns.c_duration))
-    |> Map.put("metadata", event_metadata(existing_metadata(assigns), assigns.c_event_uuid))
+    |> Map.put("metadata", event_metadata(row.metadata, assigns.c_event_uuid))
   end
 
   # Outside a project there is no length field: the end, when given, is
   # what says how long it took. Without one the stored length is left alone.
-  defp put_duration(attrs, %{assigns: assigns}) do
+  defp put_duration(attrs, %{assigns: assigns}, _row) do
     case parse_minutes(assigns.c_duration) do
       nil -> if assigns.c_ended_at == "", do: Map.put(attrs, "duration_minutes", nil), else: attrs
       minutes -> Map.put(attrs, "duration_minutes", minutes)
@@ -814,13 +819,6 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
   defp status_error(_assigns, _at), do: nil
 
-  defp existing_metadata(%{editing_uuid: uuid} = assigns) do
-    case feed_row(assigns, uuid) do
-      %Interaction{metadata: m} when is_map(m) -> m
-      _ -> %{}
-    end
-  end
-
   # The plan → record link lives on the interaction's metadata; "" unlinks.
   defp event_metadata(existing, uuid) when is_binary(uuid) and uuid != "",
     do: Map.put(existing, "event_uuid", uuid)
@@ -888,8 +886,17 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
         Interactions.get_interaction(uuid)
 
     case row do
-      %Interaction{} = i -> if owns_row?(socket, i), do: edit_row(socket, i), else: socket
-      _ -> socket
+      %Interaction{} = i ->
+        if owns_row?(socket, i), do: edit_row(socket, i), else: socket
+
+      # Deleted since Edit was clicked: the composer opens empty, and must say
+      # why, or saving it reads as saving the edit.
+      nil ->
+        assign(
+          socket,
+          :save_error,
+          gettext("This interaction no longer exists: someone deleted it.")
+        )
     end
   end
 

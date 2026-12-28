@@ -3287,6 +3287,11 @@ msgstr ""
 msgid "Restore this contact before editing it."
 msgstr ""
 
+#: lib/phoenix_kit_crm/web/interactions_component.ex
+#, elixir-autogen, elixir-format
+msgid "This interaction no longer exists: someone deleted it."
+msgstr ""
+
 #: lib/phoenix_kit_crm/web/interactions_component.ex:642
 #, elixir-autogen, elixir-format
 msgid "This interaction no longer exists: someone deleted it. Your text is still here."

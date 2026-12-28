@@ -3,12 +3,14 @@ defmodule PhoenixKitCRM.SidebarBootstrap do
   Registers CRM role subtabs into `PhoenixKit.Dashboard.Registry` under the
   namespace `:phoenix_kit_crm_roles`.
 
-  Invoked twice:
+  Invoked:
 
     * At boot via the `c:PhoenixKit.Module.children/0` callback as a one-shot `Task`
       (`restart: :temporary`).
     * After every `PhoenixKitCRM.RoleSettings.set_enabled/2` call, through
       `PhoenixKitCRM.refresh_sidebar/0`.
+    * When the module is switched on (`PhoenixKitCRM.enable_system/0`, the
+      same way): the boot run does nothing while it is off.
 
   ## Known limitation
 

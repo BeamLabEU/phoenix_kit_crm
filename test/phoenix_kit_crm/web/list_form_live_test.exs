@@ -39,6 +39,34 @@ defmodule PhoenixKitCRM.Web.ListFormLiveTest do
     )
   end
 
+  test "the generated slug follows the name as it is typed, a typed one stays", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/en/admin/crm/lists/new")
+    form = fn attrs -> form(view, "#crm-list-form", list: attrs) end
+    slug = fn value -> has_element?(view, ~s(input[name="list[slug]"][value="#{value}"])) end
+
+    form.(%{name: "N"}) |> render_change()
+    assert slug.("n")
+    # The form posts the generated slug back, as a browser does.
+    form.(%{name: "Newsletter"}) |> render_change()
+    assert slug.("newsletter")
+
+    form.(%{slug: "my-own"}) |> render_change()
+    form.(%{name: "Newsletter two"}) |> render_change()
+    assert slug.("my-own")
+  end
+
+  test "renaming a list in the form keeps its slug", %{conn: conn} do
+    {:ok, list} = Lists.create_list(%{"name" => "First Name"})
+    {:ok, view, _html} = live(conn, "/en/admin/crm/lists/#{list.uuid}/edit")
+
+    form = form(view, "#crm-list-form", list: %{name: "Second Name"})
+    render_change(form)
+    assert has_element?(view, ~s(input[name="list[slug]"][value="first-name"]))
+    render_submit(form)
+
+    assert %{name: "Second Name", slug: "first-name"} = Lists.get_list(list.uuid)
+  end
+
   test "the edit page names the list in the header, linking to its members", %{conn: conn} do
     {:ok, list} = Lists.create_list(%{"name" => "Beta Testers", "slug" => "beta-testers"})
 

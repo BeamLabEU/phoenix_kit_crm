@@ -4,6 +4,62 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.24.0 - 2026-12-28
+
+### Changed
+
+- **Core pin raised to `>= 3.14.1 and < 4.0.0`.** The release is verified
+  against core 3.14.1, which is also what `mix.lock` resolves. Hosts on core
+  3.13 or 3.14.0 need to upgrade core first.
+- **Interaction feeds show the newest 100 records** on the contact and company
+  pages, as the project's Client tab already did, and all three say so when
+  older ones exist. Plans are never cut: an overdue one stays under Planned
+  until someone says what became of it.
+  `Interactions.list_involving/2` and `list_for_company/2` take `:statuses`,
+  and `list_involving/2` takes `:limit`.
+- **List overlap compares email addresses**, not contact records. Adding a
+  person to two lists makes two contacts, so the report used to stay empty.
+- **An import sends one list event per committed chunk** (`:members_imported`
+  on the `crm:lists` topic) instead of a `:member_added` per row. A subscriber
+  that counted on the per-row event during imports needs to handle the new one.
+- **Permanent delete works only on a trashed contact or company**, and its
+  confirmation names the interactions and files that go with the record.
+- The Role Access texts say what the switch does: it gives a role a CRM page
+  listing its holders and grants no access.
+
+### Fixed
+
+- **Updating a host no longer touches a custom party role with the key
+  `client`.** The migration chain replays every version, and V04's old cleanup
+  renamed or deleted the holders of that role on databases already at V10.
+- Installs with a schema prefix read the staff and projects tables from that
+  prefix, so staff attendees' calendars and notifications and the Client column
+  on the projects list work there.
+- CSV import reads semicolon- and tab-separated files, says when the header has
+  no `email` column, and reports a row that failed for another reason (an
+  over-long name) as "Could not be saved" instead of "Invalid email".
+- Renaming a list keeps its slug. On the new-list form the generated slug
+  follows the name while it is typed; it used to stop at the first letters.
+  Names in other scripts are romanized.
+- The contact form keeps a linked account when the contact's email is edited or
+  cleared, keeps the membership of a trashed company, and says so when login is
+  refused because the email belongs to an account the CRM may not link.
+- A trashed contact or company cannot be opened for editing, where a save
+  could bring it back without a restore.
+- Editing an interaction works when newer ones have pushed it out of the feed,
+  and one deleted meanwhile is reported instead of failing without a reason.
+- Interactions logged on another contact are hidden while that contact is in
+  the trash, and open pages refresh when it is trashed or restored.
+- The projects API answers 409 `no_client` when the project's client company is
+  in the trash, instead of creating an interaction nobody could read.
+- Accented letters stay in a derived party-role key (`edasimuuja`, not
+  `edasimu_u_ja`).
+- Switching the module on registers the role pages' subtabs without a restart.
+- A nameless contact or company reads "Untitled" in the viewer's language, the
+  word core's edit pages use.
+- The list members table tells an empty search or filter from an empty list,
+  and a huge page number no longer crashes it.
+
 ## 0.23.0 - 2026-12-21
 
 ### Changed

@@ -430,7 +430,12 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
       assert Import.csv_email_column?("\uFEFFemail;name\n")
       refute Import.csv_email_column?("a@example.com,A\nb@example.com,B\n")
       refute Import.csv_email_column?("")
-      refute Import.csv_email_column?("email,name\n\"unterminated,A\n")
+    end
+
+    test "csv_email_column?/1 reads the header alone, whatever is wrong below it" do
+      assert Import.csv_email_column?("email,name\n\"unterminated,A\n")
+      assert Import.csv_email_column?(~s("email","name"\r\na@example.com,A\r\n))
+      refute Import.csv_email_column?("\"email,name\na@example.com,A\n")
     end
 
     test "return [] for malformed CSV instead of raising NimbleCSV.ParseError" do

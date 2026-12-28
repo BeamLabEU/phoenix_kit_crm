@@ -36,6 +36,7 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
   defp assign_form(socket, list) do
     socket
     |> assign(:list, list)
+    |> assign(:auto_slug, nil)
     |> assign_header(list)
     |> assign(:form, to_form(Lists.change_list(list), as: :list))
   end
@@ -64,13 +65,25 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
   end
 
   @impl true
+  # The generated slug is shown in its input, so the next change posts it back
+  # as if it had been typed. Left at that, the slug would stay at whatever the
+  # name was on the first keystroke: one that is still the generated one is
+  # generated again, one the person typed (or the list already has) is kept.
   def handle_event("validate", %{"list" => params} = _payload, socket) do
+    params = drop_auto_slug(safe_map(params), socket.assigns.auto_slug)
+
     changeset =
       socket.assigns.list
-      |> Lists.change_list(safe_map(params))
+      |> Lists.change_list(params)
       |> Map.put(:action, :validate)
 
-    {:noreply, assign(socket, :form, to_form(changeset, as: :list))}
+    auto_slug =
+      if params["slug"] in [nil, ""], do: Ecto.Changeset.get_field(changeset, :slug)
+
+    {:noreply,
+     socket
+     |> assign(:auto_slug, auto_slug)
+     |> assign(:form, to_form(changeset, as: :list))}
   end
 
   def handle_event("save", %{"list" => params}, socket) do
@@ -95,6 +108,11 @@ defmodule PhoenixKitCRM.Web.ListFormLive do
   end
 
   def handle_event(_event, _params, socket), do: {:noreply, socket}
+
+  defp drop_auto_slug(%{"slug" => slug} = params, slug) when is_binary(slug),
+    do: Map.put(params, "slug", "")
+
+  defp drop_auto_slug(params, _auto_slug), do: params
 
   defp save(socket, :new, params) do
     case Lists.create_list(params, Activity.actor_opts(socket)) do

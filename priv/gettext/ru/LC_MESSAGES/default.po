@@ -3319,6 +3319,11 @@ msgstr "Восстановите компанию, прежде чем её ре
 msgid "Restore this contact before editing it."
 msgstr "Восстановите контакт, прежде чем его редактировать."
 
+#: lib/phoenix_kit_crm/web/interactions_component.ex
+#, elixir-autogen, elixir-format
+msgid "This interaction no longer exists: someone deleted it."
+msgstr "Этого взаимодействия больше нет: кто-то его удалил."
+
 #: lib/phoenix_kit_crm/web/interactions_component.ex:642
 #, elixir-autogen, elixir-format
 msgid "This interaction no longer exists: someone deleted it. Your text is still here."

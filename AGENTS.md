@@ -461,8 +461,9 @@ organization slot borrows from the account it was entered from.
 **Tab registration.** Static tabs come from `admin_tabs/0` and
 `settings_tabs/0`. Per-role tabs are registered at runtime by
 `PhoenixKitCRM.SidebarBootstrap` into `PhoenixKit.Dashboard.Registry` under
-`:phoenix_kit_crm_roles`, in two places: at boot via `children/0` as a one-shot
-`Task` (`restart: :temporary`), and after every `RoleSettings.set_enabled/2`
+`:phoenix_kit_crm_roles`, in three places: at boot via `children/0` as a one-shot
+`Task` (`restart: :temporary`), and after every `RoleSettings.set_enabled/2` and
+every `enable_system/0` (the boot run is a no-op while the module is off), both
 via `PhoenixKitCRM.refresh_sidebar/0` (which unregisters, then re-bootstraps).
 
 **Per-user column configuration.** `PhoenixKitCRM.ColumnConfig` defines

@@ -26,7 +26,7 @@ Add to the parent PhoenixKit app's `mix.exs`:
 {:phoenix_kit_crm, path: "../phoenix_kit_crm"}
 
 # or, once published
-{:phoenix_kit_crm, "~> 0.23"}
+{:phoenix_kit_crm, "~> 0.24"}
 ```
 
 Then `mix deps.get`. The module appears in **Admin > Modules** and the
