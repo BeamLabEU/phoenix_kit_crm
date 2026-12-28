@@ -270,6 +270,9 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     {:ok, _} = Interactions.delete_interaction(Interactions.get_interaction(oldest.uuid))
     send(view.pid, {:crm_client, :compose, editing_uuid: oldest.uuid})
     assert render(view) =~ "This interaction no longer exists: someone deleted it."
+    # The open path's own wording, not the save-time one the substring
+    # above would match too.
+    refute render(view) =~ "Your text is still here"
 
     # Another record's row is still refused.
     send(view.pid, {:crm_client, :compose, editing_uuid: foreign.uuid})

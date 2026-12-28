@@ -2,7 +2,7 @@ defmodule PhoenixKitCRM.Web.ProjectClientLedgerTest do
   use PhoenixKitCRM.LiveCase
 
   alias PhoenixKit.Users.Auth
-  alias PhoenixKitCRM.{Companies, Interactions, ProjectApi}
+  alias PhoenixKitCRM.{Companies, Interactions, ProjectApi, Test.Repo}
   alias PhoenixKitCRM.Web.ProjectClientLive
 
   @project "0199a0e0-0000-7000-8000-0000000000fd"
@@ -244,6 +244,20 @@ defmodule PhoenixKitCRM.Web.ProjectClientLedgerTest do
     assert [%{metadata: %{"interaction_uuid" => uuid}}] = entries()
     assert Interactions.get_interaction(uuid).subject == "Backdated meeting"
     assert length(Interactions.list_for_project(@project)) == 102
+  end
+
+  test "an edit writes the metadata from a fresh read, not the feed's copy", context do
+    composer = edit(context)
+
+    # A concurrent session changed the row's metadata after the composer
+    # loaded its feed copy. A direct write on purpose — no context call, no
+    # broadcast — so the copy stays stale, which is what the save must not
+    # write back over the fresher row.
+    Repo.update!(Ecto.Changeset.change(context.row, metadata: %{"origin" => "calendar"}))
+
+    context.view |> with_target(composer) |> render_click("save_interaction", %{})
+
+    assert Interactions.get_interaction(context.row.uuid).metadata == %{"origin" => "calendar"}
   end
 
   test "a ledger read failure refuses an edit save rather than logging duplicate time", context do

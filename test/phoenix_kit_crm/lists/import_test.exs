@@ -434,6 +434,7 @@ defmodule PhoenixKitCRM.Lists.ImportTest do
 
     test "csv_email_column?/1 reads the header alone, whatever is wrong below it" do
       assert Import.csv_email_column?("email,name\n\"unterminated,A\n")
+      assert Import.csv_email_column?("email;name\n\"unterminated;A\n")
       assert Import.csv_email_column?(~s("email","name"\r\na@example.com,A\r\n))
       refute Import.csv_email_column?("\"email,name\na@example.com,A\n")
     end
