@@ -157,6 +157,9 @@ defmodule PhoenixKitCRM.Lists do
   ## Options
     * `:source` — one of `PhoenixKitCRM.Schemas.ListMember.sources/0` (default `"manual"`)
     * `:actor_uuid` — for the activity log entry
+    * `:broadcast` — `false` skips the per-row `:member_added` event (the
+      importer sends one `:members_imported` event per committed chunk
+      instead); default `true`
 
   Returns `{:error, :already_member}` if the contact is already an active
   member, or `{:error, :email_already_in_list}` if a *different* contact
@@ -250,7 +253,10 @@ defmodule PhoenixKitCRM.Lists do
       metadata: %{"list_uuid" => list.uuid, "contact_uuid" => contact.uuid}
     )
 
-    PubSub.broadcast_list_event(:member_added, member_payload(member, updated_list))
+    if Keyword.get(opts, :broadcast, true) do
+      PubSub.broadcast_list_event(:member_added, member_payload(member, updated_list))
+    end
+
     {:ok, member}
   end
 
@@ -265,7 +271,9 @@ defmodule PhoenixKitCRM.Lists do
   Note: `add_contact_to_list/3`'s activity log + PubSub broadcast fire from
   *inside* this transaction (right before it commits, not after) — an
   acceptable, negligible-window tradeoff for reusing it here rather than
-  duplicating its insert + counter-bump logic.
+  duplicating its insert + counter-bump logic. The importer passes
+  `broadcast: false` and announces each committed chunk once instead
+  (`PhoenixKitCRM.Lists.Import`).
 
   Returns `{:error, :already_member}` / `{:error, :email_already_in_list}`
   exactly like `add_contact_to_list/3` (structurally `:already_member` can't
@@ -613,11 +621,19 @@ defmodule PhoenixKitCRM.Lists do
   defp maybe_only_missing_locale(query, :all), do: query
 
   @doc """
-  Contacts with an active (`"subscribed"`) membership on EVERY one of the
-  given lists — the CRM comparison screen's cross-list overlap report.
-  Requires at least 2 list uuids (an "overlap" of one list is just that
-  list's members, not a comparison). Malformed uuids are dropped (returns
-  `[]` if fewer than 2 valid ones remain) and trashed contacts are excluded.
+  Contacts whose email address has an active (`"subscribed"`) membership on
+  EVERY one of the given lists — the CRM comparison screen's cross-list
+  overlap report. Requires at least 2 list uuids (an "overlap" of one list is
+  just that list's members, not a comparison). Malformed uuids are dropped
+  (returns `[]` if fewer than 2 valid ones remain) and trashed contacts are
+  excluded before counting.
+
+  The overlap is keyed on the membership's snapshot email (case-insensitive),
+  not on the contact: every UI and import path adds a member by creating a
+  new contact, so one person on two lists is two contacts sharing an email.
+  A membership with no email is keyed on its contact instead. Every
+  non-trashed contact holding a matching subscribed membership is returned,
+  so one address can bring back more than one contact.
   """
   @spec list_overlap([UUIDv7.t() | String.t()]) :: [Contact.t()]
   def list_overlap(list_uuids) when is_list(list_uuids) and length(list_uuids) >= 2 do
@@ -627,17 +643,35 @@ defmodule PhoenixKitCRM.Lists do
       valid when length(valid) >= 2 ->
         wanted = length(valid)
 
-        ListMember
-        |> where([m], m.list_uuid in ^valid and m.status == "subscribed")
-        |> group_by([m], m.contact_uuid)
-        |> having([m], count(m.list_uuid, :distinct) == ^wanted)
-        |> select([m], m.contact_uuid)
+        # Trashing a contact leaves its memberships "subscribed"; don't count
+        # trashed contacts (the sibling duplicate-email report excludes them
+        # too).
+        members =
+          from(m in ListMember,
+            join: c in Contact,
+            on: c.uuid == m.contact_uuid,
+            where: m.list_uuid in ^valid and m.status == "subscribed" and c.status != "trashed"
+          )
+
+        keys =
+          from([m, _c] in members,
+            group_by:
+              fragment("COALESCE(NULLIF(lower(?::text), ''), ?::text)", m.email, m.contact_uuid),
+            having: count(m.list_uuid, :distinct) == ^wanted,
+            select:
+              fragment("COALESCE(NULLIF(lower(?::text), ''), ?::text)", m.email, m.contact_uuid)
+          )
+
+        from([m, c] in members,
+          where:
+            fragment("COALESCE(NULLIF(lower(?::text), ''), ?::text)", m.email, m.contact_uuid) in subquery(
+              keys
+            ),
+          distinct: true,
+          select: c
+        )
         |> repo().all()
-        |> Contacts.list_by_uuids()
-        # Trashing a contact leaves its memberships "subscribed"; don't
-        # surface trashed contacts in the overlap report (the sibling
-        # duplicate-email report excludes them too).
-        |> Enum.reject(&(&1.status == "trashed"))
+        |> Enum.sort_by(&{String.downcase(&1.email || ""), &1.uuid})
 
       _ ->
         []
@@ -848,6 +882,29 @@ defmodule PhoenixKitCRM.Lists do
 
   defp contact_payload(%Contact{} = contact) do
     %{contact_uuid: contact.uuid, opted_out_at: contact.opted_out_at}
+  end
+
+  @doc """
+  Announces rows added to `list` by an import, once per committed chunk:
+  `{:crm, :members_imported, %{list_uuid:, subscriber_count:, added:}}` on
+  the lists topic. A no-op when `added` is 0. Used by
+  `PhoenixKitCRM.Lists.Import` in place of the per-row `:member_added`.
+  """
+  @spec broadcast_members_imported(ContactList.t(), non_neg_integer()) :: :ok
+  def broadcast_members_imported(%ContactList{}, 0), do: :ok
+
+  def broadcast_members_imported(%ContactList{uuid: uuid}, added) when added > 0 do
+    count =
+      ContactList
+      |> where([l], l.uuid == ^uuid)
+      |> select([l], l.subscriber_count)
+      |> repo().one()
+
+    PubSub.broadcast_list_event(:members_imported, %{
+      list_uuid: uuid,
+      subscriber_count: count,
+      added: added
+    })
   end
 
   defp member_payload(%ListMember{} = member, %ContactList{} = list) do

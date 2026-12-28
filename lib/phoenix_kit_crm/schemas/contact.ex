@@ -153,9 +153,15 @@ defmodule PhoenixKitCRM.Schemas.Contact do
   def trashed?(%__MODULE__{status: @soft_delete_status}), do: true
   def trashed?(%__MODULE__{}), do: false
 
-  @doc "Best human label for a contact."
+  @doc """
+  Best human label for a contact: the name, else the email (both trimmed),
+  else "Untitled", the same translated word core's edit-page heading shows
+  (`PhoenixKitWeb.PageHeading`), so the list and the edit page agree.
+  """
   @spec display_name(t()) :: String.t()
-  def display_name(%__MODULE__{name: name}) when is_binary(name) and name != "", do: name
-  def display_name(%__MODULE__{email: email}) when is_binary(email) and email != "", do: email
-  def display_name(%__MODULE__{}), do: "Unnamed"
+  def display_name(%__MODULE__{name: name, email: email}) do
+    [name, email]
+    |> Enum.find(&(is_binary(&1) and String.trim(&1) != ""))
+    |> PhoenixKitWeb.PageHeading.display_name()
+  end
 end

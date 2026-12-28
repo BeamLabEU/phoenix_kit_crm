@@ -15,6 +15,19 @@ defmodule PhoenixKitCRM.Web.CompanyFormLiveTest do
     assert has_element?(view, "form#company-form[phx-change=validate]")
   end
 
+  test "a trashed company's edit page sends the admin to the company instead", %{conn: conn} do
+    {:ok, company} = Companies.create_company(%{"name" => "Binned Co"})
+    {:ok, _} = Companies.trash_company(company)
+
+    assert {:error, {:live_redirect, %{to: to, flash: flash}}} =
+             live(conn, "/en/admin/crm/companies/#{company.uuid}/edit")
+
+    assert to =~ "/crm/companies/#{company.uuid}"
+    refute to =~ "/edit"
+    assert flash["error"] =~ "Restore"
+    assert Companies.get_company(company.uuid).status == "trashed"
+  end
+
   test "renders the new company form", %{conn: conn} do
     {:ok, _view, html} = live(conn, "/en/admin/crm/companies/new")
     assert html =~ "Name"

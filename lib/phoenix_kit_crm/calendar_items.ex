@@ -34,6 +34,7 @@ defmodule PhoenixKitCRM.CalendarItems do
   alias PhoenixKit.RepoHelper
   alias PhoenixKitCRM.Paths
   alias PhoenixKitCRM.Schemas.{Company, Contact, Interaction, InteractionParty}
+  alias PhoenixKitCRM.SiblingTable
 
   @source "crm"
   @cap 200
@@ -125,6 +126,7 @@ defmodule PhoenixKitCRM.CalendarItems do
           where: s.user_uuid == type(^user_uuid, UUIDv7),
           select: type(s.uuid, UUIDv7)
         )
+        |> SiblingTable.prefixed()
 
       where(
         parties,
@@ -139,8 +141,8 @@ defmodule PhoenixKitCRM.CalendarItems do
   defp staff_table? do
     %{rows: [[present?]]} =
       RepoHelper.repo().query!(
-        "SELECT to_regclass('phoenix_kit_staff_people') IS NOT NULL",
-        []
+        "SELECT to_regclass($1) IS NOT NULL",
+        [SiblingTable.qualified("phoenix_kit_staff_people")]
       )
 
     present?

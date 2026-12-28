@@ -12,6 +12,7 @@ defmodule PhoenixKitCRM.Schemas.ContactList do
   use PhoenixKit.SchemaPrefix
   import Ecto.Changeset
 
+  alias PhoenixKit.Utils.Slug
   alias PhoenixKitCRM.Schemas.ListMember
 
   @primary_key {:uuid, UUIDv7, autogenerate: true}
@@ -87,25 +88,29 @@ defmodule PhoenixKitCRM.Schemas.ContactList do
     end
   end
 
+  # Only a blank slug is filled in. A stored slug is never rewritten: on an
+  # edit the form posts it back unchanged, so "no slug change" does not mean
+  # "no slug", and a rename must not move the list's address.
   defp auto_generate_slug(changeset) do
-    case get_change(changeset, :slug) do
-      nil ->
-        case get_change(changeset, :name) do
-          nil -> changeset
-          name -> put_change(changeset, :slug, slugify(name))
-        end
-
-      _ ->
-        changeset
+    with slug when slug in [nil, ""] <- get_field(changeset, :slug),
+         name when is_binary(name) <- get_field(changeset, :name) do
+      put_change(
+        changeset,
+        :slug,
+        Slug.slugify(name, locale: slug_locale(get_field(changeset, :locale)))
+      )
+    else
+      _ -> changeset
     end
   end
 
-  defp slugify(name) do
-    name
-    |> String.downcase()
-    |> String.replace(~r/[^a-z0-9]+/, "-")
-    |> String.trim("-")
+  # Only a well-formed locale steers romanization; a malformed one is the
+  # changeset's error to report, not the slugger's input.
+  defp slug_locale(locale) when is_binary(locale) do
+    if Regex.match?(@locale_format, locale), do: locale
   end
+
+  defp slug_locale(_), do: nil
 
   @spec statuses() :: [String.t()]
   def statuses, do: @statuses

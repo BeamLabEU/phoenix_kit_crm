@@ -140,6 +140,36 @@ defmodule PhoenixKitCRM.Web.ContactFormLiveTest do
     assert Contacts.get_contact(contact.uuid).metadata == %{"import_company" => "Acme"}
   end
 
+  test "a trashed contact's edit page sends the admin to the contact instead", %{conn: conn} do
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Binned", "status" => "inactive"})
+    {:ok, _} = Contacts.trash_contact(contact)
+
+    assert {:error, {:live_redirect, %{to: to, flash: flash}}} =
+             live(conn, "/en/admin/crm/contacts/#{contact.uuid}/edit")
+
+    assert to =~ "/crm/contacts/#{contact.uuid}"
+    refute to =~ "/edit"
+    assert flash["error"] =~ "Restore"
+    # Nothing restored it behind restore_contact/1's back.
+    assert Contacts.get_contact(contact.uuid).status == "trashed"
+  end
+
+  test "saving a member of a trashed company keeps the membership", %{conn: conn} do
+    {:ok, company} = PhoenixKitCRM.Companies.create_company(%{"name" => "Binned Inc"})
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Maria"})
+    {:ok, _} = Contacts.set_primary_company(contact, company.uuid, "Buyer", "Sales")
+    {:ok, _} = PhoenixKitCRM.Companies.trash_company(company)
+
+    {:ok, view, html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}/edit")
+    assert html =~ "Binned Inc (in trash)"
+
+    view |> form("#contact-form", contact: %{phone: "555"}) |> render_submit()
+
+    membership = Contacts.get_contact(contact.uuid) |> Contacts.primary_membership()
+    assert membership.company_uuid == company.uuid
+    assert membership.role_in_company == "Buyer"
+  end
+
   describe "new contact — company preselected from the company page" do
     test "?company_uuid= preselects that company", %{conn: conn} do
       {:ok, company} = PhoenixKitCRM.Companies.create_company(%{"name" => "Initech"})

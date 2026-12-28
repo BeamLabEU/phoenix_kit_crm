@@ -163,7 +163,7 @@ defmodule PhoenixKitCRM.Web.ComparisonLive do
             <.icon name="hero-arrows-right-left" class="w-5 h-5" /> {gettext("List overlap")}
           </h2>
           <p class="text-sm text-base-content/60">
-            {gettext("Pick 2 or more lists to see contacts subscribed to all of them.")}
+            {gettext("Pick 2 or more lists to see the contacts whose email address is subscribed to all of them.")}
           </p>
 
           <.empty_state
@@ -197,7 +197,7 @@ defmodule PhoenixKitCRM.Web.ComparisonLive do
             <.empty_state
               :if={@overlap_contacts == []}
               icon="hero-arrows-right-left"
-              title={gettext("No contacts are subscribed to all selected lists.")}
+              title={gettext("No email address is subscribed to all selected lists.")}
               variant="card"
             />
 

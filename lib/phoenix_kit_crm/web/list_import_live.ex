@@ -201,15 +201,29 @@ defmodule PhoenixKitCRM.Web.ListImportLive do
         # A Windows-1252/Latin-1 export (Excel's default in many locales)
         # isn't valid UTF-8 — say so plainly instead of a generic
         # "no rows found" after the parser rejects every byte.
-        if String.valid?(content) do
-          start_preview(socket, parse_by_extension(content, filename), filename)
-        else
-          {:noreply,
-           put_flash(
-             socket,
-             :error,
-             gettext("That file isn't valid UTF-8 text — re-export it as UTF-8 CSV/TXT")
-           )}
+        cond do
+          not String.valid?(content) ->
+            {:noreply,
+             put_flash(
+               socket,
+               :error,
+               gettext("That file isn't valid UTF-8 text — re-export it as UTF-8 CSV/TXT")
+             )}
+
+          csv?(filename) and String.trim(content) != "" and
+              not Import.csv_email_column?(content) ->
+            # Otherwise every row would be listed as "No email".
+            {:noreply,
+             put_flash(
+               socket,
+               :error,
+               gettext(
+                 "No email column found. The first row of a CSV file must be a header naming the columns (email, and optionally name, company, locale), separated by commas, semicolons or tabs."
+               )
+             )}
+
+          true ->
+            start_preview(socket, parse_by_extension(content, filename), filename)
         end
 
       [] ->
@@ -218,11 +232,12 @@ defmodule PhoenixKitCRM.Web.ListImportLive do
   end
 
   defp parse_by_extension(content, filename) do
-    case filename |> Path.extname() |> String.downcase() do
-      ".csv" -> Import.parse_csv_rows(content)
-      _ -> Import.parse_text_rows(content)
-    end
+    if csv?(filename),
+      do: Import.parse_csv_rows(content),
+      else: Import.parse_text_rows(content)
   end
+
+  defp csv?(filename), do: filename |> Path.extname() |> String.downcase() == ".csv"
 
   defp start_preview(socket, [], _source_label) do
     {:noreply, put_flash(socket, :error, gettext("No rows found in that input"))}
@@ -487,6 +502,10 @@ defmodule PhoenixKitCRM.Web.ListImportLive do
         <div class="stat-title">{gettext("Invalid email")}</div>
         <div class="stat-value text-2xl">{@report.skipped.invalid_email}</div>
       </div>
+      <div :if={@report.skipped.invalid_row > 0} class="stat">
+        <div class="stat-title">{gettext("Could not be saved")}</div>
+        <div class="stat-value text-2xl">{@report.skipped.invalid_row}</div>
+      </div>
     </div>
     """
   end
@@ -517,6 +536,7 @@ defmodule PhoenixKitCRM.Web.ListImportLive do
   defp skip_reason_label(:no_email), do: gettext("No email")
   defp skip_reason_label(:invalid_email), do: gettext("Invalid email")
   defp skip_reason_label(:duplicate_in_file), do: gettext("Duplicate in file")
+  defp skip_reason_label(:invalid_row), do: gettext("Could not be saved")
 
   # upload_errors/1 only surfaces config-level errors (e.g. :too_many_files);
   # per-entry errors like :too_large or :not_accepted are keyed by the

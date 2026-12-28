@@ -10,7 +10,7 @@ An interaction-tracking CRM: **contacts** (people) and **companies** (legal enti
 - **Companies** — legal entities with a **Members** roster (contacts + their role/department), a logo, soft-delete, and the same Files/Images/Comments/Events tabs. The **Interactions** tab both logs company-level interactions and merges in the members' own, behind an All | Company | People filter.
 - **Interactions** — logged interactions (call/email/meeting/note/other) anchored to exactly one record — a contact **or a company** (the exclusive-arc anchor; `subject` is just the title) — with resolvable involved parties (CRM contacts or staff people) and a profile snapshot frozen at save time. "Anna at Acme" is a company-anchored interaction with Anna as a party, and shows on both pages.
 - **External references** — a company or contact can carry the id an outside system knows it by (`external_source` + `external_id`, unique per source), so an importer or sync finds the record it wrote last time: `Companies.get_company_by_external_ref/2`, `Contacts.get_contact_by_external_ref/2` and the batched `map_*_by_external_ids/2`. See `PhoenixKitCRM.ExternalRef`.
-- **Role opt-in** — choose which non-system roles can access CRM; enabled roles get their own subtab under `/admin/crm/role/:role_uuid`.
+- **Role pages** — choose which non-system roles get a CRM page (a subtab under `/admin/crm/role/:role_uuid`) listing the users who hold them. This grants no access: who can use the CRM is the `crm` permission in core's role permissions.
 - **Per-user column config** — each admin picks which columns to show; the choice is kept in core's per-user view preferences.
 - **Activity logging** — create/update/trash/delete across contacts, companies, and interactions is recorded and surfaced on each record's Events tab.
 - **Auto-discovery** — no parent-app router edits; PhoenixKit picks the module up via the `@phoenix_kit_module` beam attribute.
@@ -49,7 +49,7 @@ sidebar automatically; toggle it on to expose `/admin/crm`.
 | `/admin/crm/role/:role_uuid`                 | `PhoenixKitCRM.Web.RoleView`      |
 | `/admin/settings/crm`                        | `PhoenixKitCRM.Web.SettingsLive`  |
 
-The CRM section appears only after the module is toggled on under **Admin > Settings > CRM**; per-role subtabs appear for each opted-in role.
+The CRM section appears only after the module is switched on under **Admin > Modules** (the CRM settings page is reachable only while the module is on, so switching it off there is undone on the Modules page); per-role subtabs appear for each opted-in role.
 
 ## Database
 
