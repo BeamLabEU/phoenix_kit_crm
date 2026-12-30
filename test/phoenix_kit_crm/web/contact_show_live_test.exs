@@ -175,6 +175,20 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
     refute has_element?(view, "#crm-interaction-#{oldest.uuid}")
   end
 
+  test "Show older brings the older interactions in", %{conn: conn} do
+    {:ok, contact} = Contacts.create_contact(%{"name" => "Long History"})
+    rows = log_interactions(contact, 101, "Call")
+    oldest = List.last(rows)
+
+    {:ok, view, _html} = live(conn, "/en/admin/crm/contacts/#{contact.uuid}?tab=interactions")
+    refute has_element?(view, "#crm-interaction-#{oldest.uuid}")
+
+    view |> element("#crm-interactions-show-older") |> render_click()
+
+    assert has_element?(view, "#crm-interaction-#{oldest.uuid}")
+    refute has_element?(view, "#crm-interactions-truncated")
+  end
+
   test "an overdue plan older than the newest 100 records still waits on the page",
        %{conn: conn} do
     {:ok, contact} = Contacts.create_contact(%{"name" => "Overdue Contact"})
