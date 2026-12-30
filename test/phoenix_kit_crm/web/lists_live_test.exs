@@ -3,6 +3,7 @@ defmodule PhoenixKitCRM.Web.ListsLiveTest do
 
   alias PhoenixKitCRM.Lists
   alias PhoenixKitCRM.Lists.Import
+  alias PhoenixKitCRM.Web.ListsLive
 
   setup %{conn: conn} do
     {:ok, conn: put_test_scope(conn, fake_scope())}
@@ -64,6 +65,25 @@ defmodule PhoenixKitCRM.Web.ListsLiveTest do
     assert html =~ "tabs-border"
     assert has_element?(view, "a.tab-active", "Active")
     assert has_element?(view, ~s{a[href="#{admin()}/crm/lists?filter=archived"]}, "Archived")
+  end
+
+  test "the Active tab names a set, not one list's status" do
+    for {locale, text} <- [{"et", "Aktiivsed"}, {"ru", "Активные"}] do
+      html =
+        Gettext.with_locale(PhoenixKitCRM.Gettext, locale, fn ->
+          %{__changed__: nil, filter: "active", lists: []}
+          |> ListsLive.render()
+          |> rendered_to_string()
+        end)
+
+      assert [tab] =
+               html
+               |> LazyHTML.from_fragment()
+               |> LazyHTML.query("a.tab-active")
+               |> Enum.to_list()
+
+      assert tab |> LazyHTML.text() |> String.trim() == text
+    end
   end
 
   test "archived lists only show on the Archived tab", %{conn: conn} do

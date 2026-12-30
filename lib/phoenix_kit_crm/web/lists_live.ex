@@ -85,7 +85,7 @@ defmodule PhoenixKitCRM.Web.ListsLive do
         variant={:border}
         active_tab={@filter}
         tabs={[
-          %{id: "active", label: gettext("Active"), patch: Paths.lists()},
+          %{id: "active", label: pgettext("status filter tab", "Active"), patch: Paths.lists()},
           %{id: "archived", label: gettext("Archived"), patch: Paths.lists() <> "?filter=archived"}
         ]}
       />
