@@ -2074,7 +2074,7 @@ msgstr "У каталозі ще нічого немає"
 #: lib/phoenix_kit_crm/web/company_show_live.ex:792
 #, elixir-autogen
 msgid "Give this company the supplier or manufacturer role, then pick it when sourcing an item."
-msgstr "Призначте цій компанії роль постачальника або виробника, а потім вибирайте її, коли вказуєте джерело постачання позиції."
+msgstr "Призначте цій компанії роль постачальника або виробника, а потім вибирайте цю компанію, коли вказуєте джерело постачання позиції."
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:817
 #, elixir-autogen
