@@ -359,13 +359,15 @@ defmodule PhoenixKitCRM.MigrationsIntegrationTest do
       assert Migrations.migrated_version_runtime(prefix: "public") == 11
     end
 
-    test "an unsafe prefix reads as 0, not raised — the function guards its own boundary" do
-      # migrated_version_runtime/1 wraps its whole body in `rescue _ -> 0`
-      # (a runtime probe must not crash its caller), so the ArgumentError
-      # `validated_prefix/1` raises for an unsafe prefix is caught here
-      # rather than propagated — unlike up/1 and down/1, which run inside
-      # a migration and are meant to halt it. This pins that boundary.
-      assert Migrations.migrated_version_runtime(prefix: "bad;drop") == 0
+    @tag :needs_unreleased_core
+    test "an unsafe prefix raises rather than reading as 0" do
+      # The reader goes through core's `ModuleChain`, which validates the
+      # prefix and raises. A 0 here would tell `mix phoenix_kit.update` that
+      # the module is not installed, and it would write a migration whose
+      # rollback drops the tables; a raise is reported as unreadable instead.
+      assert_raise ArgumentError, ~r/invalid PhoenixKit schema prefix/, fn ->
+        Migrations.migrated_version_runtime(prefix: "bad;drop")
+      end
     end
   end
 

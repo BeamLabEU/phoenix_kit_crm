@@ -196,6 +196,16 @@ exclude =
   ]
   |> Enum.reject(&is_nil/1)
 
+# Tests for behaviour that exists in local core but not in the released pin.
+# They fail against Hex because the feature isn't there yet, so the default
+# run skips them:
+#
+#     PHOENIX_KIT_PATH=../phoenix_kit mix test --include needs_unreleased_core
+#
+# Currently: PhoenixKit.Migrations.ModuleChain (the shared migration-version
+# reader). Delete each from the tests and this line once the pin catches up.
+exclude = exclude ++ [:needs_unreleased_core]
+
 # Start the test Endpoint so Phoenix.LiveViewTest can drive the CRM LiveViews via
 # `live/2`. Runs with `server: false` (no port). Only when the LiveView tests will
 # actually run (the DB is up), since they're tagged :integration.
