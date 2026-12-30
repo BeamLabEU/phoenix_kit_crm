@@ -173,6 +173,7 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
       socket
     else
       socket
+      |> reset_feed_size(key)
       |> reload_planned_events()
       |> load_interactions()
       |> assign(:loaded_key, key)
@@ -180,25 +181,32 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
     end
   end
 
-  # Every feed shows the newest @feed_limit records; one extra is read to
-  # know whether older ones exist (the note under the feed says so). Plans
-  # are read apart and never cut: the oldest is the overdue one that still
-  # waits for an outcome.
+  # A feed shows the newest @feed_limit records at first, and @feed_limit more
+  # each time Show older is pressed; one extra is read to know whether older
+  # ones exist (the note under the feed says so). Plans are read apart and
+  # never cut: the oldest is the overdue one that still waits for an outcome.
   @feed_limit 100
 
-  defp feed_limit, do: @feed_limit
+  defp feed_size(assigns), do: assigns[:feed_size] || @feed_limit
+
+  # Another contact, company, scope or project starts again from the newest page;
+  # a refresh of the same feed keeps what Show older brought in.
+  defp reset_feed_size(%{assigns: %{loaded_key: key}} = socket, key), do: socket
+  defp reset_feed_size(socket, _key), do: assign(socket, :feed_size, @feed_limit)
 
   defp load_interactions(socket) do
+    size = feed_size(socket.assigns)
+
     records =
       fetch_rows(socket.assigns,
         statuses: Interaction.statuses() -- ["planned"],
-        limit: @feed_limit + 1
+        limit: size + 1
       )
 
     plans = fetch_rows(socket.assigns, statuses: ["planned"])
 
     interactions =
-      Enum.sort_by(plans ++ Enum.take(records, @feed_limit), & &1.occurred_at, {:desc, DateTime})
+      Enum.sort_by(plans ++ Enum.take(records, size), & &1.occurred_at, {:desc, DateTime})
 
     interaction_files =
       if socket.assigns[:storage_enabled],
@@ -207,7 +215,8 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
 
     socket
     |> assign(:interactions, interactions)
-    |> assign(:feed_truncated, length(records) > @feed_limit)
+    |> assign(:feed_size, size)
+    |> assign(:feed_truncated, length(records) > size)
     |> assign(:other_projects, other_projects(socket.assigns[:project_uuid], interactions))
     |> assign(:recent_parties, recent_parties(socket.assigns, interactions))
     |> assign(:interaction_files, interaction_files)
@@ -288,6 +297,13 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
   # client-side). It pushes the (client-debounced) query here; we run the DB
   # search and hand rows back to the hook via push_event. No server-side search
   # state is kept.
+  def handle_event("show_older_interactions", _params, socket) do
+    {:noreply,
+     socket
+     |> assign(:feed_size, feed_size(socket.assigns) + @feed_limit)
+     |> load_interactions()}
+  end
+
   def handle_event("search_party", %{"q" => q} = params, socket) when is_binary(q) do
     q = String.trim(q)
 
@@ -2392,13 +2408,22 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
           </div>
         </li>
       </ol>
-      <p
+      <div
         :if={@show_feed and @feed_truncated}
         id="crm-interactions-truncated"
-        class="text-xs text-base-content/60"
+        class="flex flex-wrap items-center gap-2 text-xs text-base-content/60"
       >
-        {gettext("Showing the newest %{count} interactions.", count: feed_limit())}
-      </p>
+        <span>{gettext("Showing the newest %{count} interactions.", count: @feed_size)}</span>
+        <button
+          type="button"
+          id="crm-interactions-show-older"
+          class="btn btn-ghost btn-xs"
+          phx-click="show_older_interactions"
+          phx-target={@myself}
+        >
+          {gettext("Show older")}
+        </button>
+      </div>
     </div>
     """
   end
