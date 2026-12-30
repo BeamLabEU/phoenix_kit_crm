@@ -297,13 +297,6 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
   # client-side). It pushes the (client-debounced) query here; we run the DB
   # search and hand rows back to the hook via push_event. No server-side search
   # state is kept.
-  def handle_event("show_older_interactions", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(:feed_size, feed_size(socket.assigns) + @feed_limit)
-     |> load_interactions()}
-  end
-
   def handle_event("search_party", %{"q" => q} = params, socket) when is_binary(q) do
     q = String.trim(q)
 
@@ -533,6 +526,13 @@ defmodule PhoenixKitCRM.Web.InteractionsComponent do
      socket
      |> assign(:feed_scope, String.to_existing_atom(scope))
      |> maybe_reload_interactions()}
+  end
+
+  def handle_event("show_older_interactions", _params, socket) do
+    {:noreply,
+     socket
+     |> assign(:feed_size, feed_size(socket.assigns) + @feed_limit)
+     |> load_interactions()}
   end
 
   def handle_event("delete_interaction", %{"uuid" => uuid}, socket) do

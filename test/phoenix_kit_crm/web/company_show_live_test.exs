@@ -373,6 +373,41 @@ defmodule PhoenixKitCRM.Web.CompanyShowLiveTest do
     assert Interactions.get_interaction(member_own.uuid)
   end
 
+  test "Show older grows this feed only; another scope starts from the newest 100 again",
+       %{conn: conn} do
+    {:ok, company} = Companies.create_company(%{"name" => "Initech"})
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    rows =
+      for k <- 1..101 do
+        {:ok, i} =
+          Interactions.create_interaction(%{
+            "company_uuid" => company.uuid,
+            "interaction_type" => "call",
+            "occurred_at" => DateTime.add(now, -k * 60, :second)
+          })
+
+        i
+      end
+
+    oldest = "#crm-interaction-#{List.last(rows).uuid}"
+
+    {:ok, view, _html} = live(conn, "/en/admin/crm/companies/#{company.uuid}?tab=interactions")
+    refute has_element?(view, oldest)
+
+    view |> element("#crm-interactions-show-older") |> render_click()
+    assert has_element?(view, oldest)
+
+    view |> element("button[phx-click=set_feed_scope][phx-value-scope=company]") |> render_click()
+    refute has_element?(view, oldest)
+
+    assert has_element?(
+             view,
+             "#crm-interactions-truncated",
+             "Showing the newest 100 interactions."
+           )
+  end
+
   test "searching the party picker for the viewer's own name offers them as a 'me' row",
        %{conn: conn} do
     {:ok, company} = Companies.create_company(%{"name" => "Initech"})

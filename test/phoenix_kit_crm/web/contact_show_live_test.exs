@@ -187,6 +187,21 @@ defmodule PhoenixKitCRM.Web.ContactShowLiveTest do
 
     assert has_element?(view, "#crm-interaction-#{oldest.uuid}")
     refute has_element?(view, "#crm-interactions-truncated")
+
+    # An interaction logged elsewhere refreshes the feed; what Show older
+    # brought in stays.
+    {:ok, newest} =
+      Interactions.create_interaction(%{
+        "contact_uuid" => contact.uuid,
+        "interaction_type" => "call",
+        "subject" => "Brand new",
+        "occurred_at" => DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+
+    _ = render(view)
+    _ = render(view)
+    assert has_element?(view, "#crm-interaction-#{newest.uuid}")
+    assert has_element?(view, "#crm-interaction-#{oldest.uuid}")
   end
 
   test "an overdue plan older than the newest 100 records still waits on the page",

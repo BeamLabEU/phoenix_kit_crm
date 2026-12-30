@@ -150,9 +150,10 @@ Repo-specific aliases: `mix test.setup` (`ecto.create` + `ecto.migrate` on
   extractor cannot see them: tab labels (plain strings in `Tab.new!(label:)`)
   and column labels (module-attribute literals in `column_config.ex` resolved
   at runtime via `Gettext.gettext(backend, label)`). The `elixir-autogen` flag
-  is stripped from the `"CRM"` and `"Organizations"` anchors so they survive
-  the removal of their macro call sites — a re-run of `mix gettext.extract`
-  re-adds the flag and line refs, so strip them again.
+  is stripped from the `"CRM"`, `"Organizations"` and `"Organization"`
+  anchors so they survive the removal of their macro call sites — a re-run of
+  `mix gettext.extract` re-adds the flag and line refs, so strip them again
+  (`i18n_test.exs` fails until you do).
 - **JS hooks ship as a prebuilt bundle**, `priv/static/assets/phoenix_kit_crm.js`,
   declared by `js_sources/0` under the namespaced global `PhoenixKitCRMHooks`
   with `scope: :admin`: core's `:phoenix_kit_js_sources` compiler puts it in
@@ -256,8 +257,11 @@ Repo-specific aliases: `mix test.setup` (`ecto.create` + `ecto.migrate` on
   (`list_involving/2`, `list_for_company/2`, `list_for_project/2`) return
   everything and the component splits it (`planned_rows/1` /
   `feed_rows/1`); the component reads the newest 100 records
-  (`:limit` 101, a note when more exist) and every plan, uncut. A new query that forgets the status will show a future
-  meeting as the client's last contact.
+  (`:limit` 101, a note when more exist) and every plan, uncut. The note's
+  "Show older" adds 100 (`feed_size`); a refresh of the same feed keeps
+  the size, another anchor, scope or project starts at 100 again. A new
+  query that forgets the status will show a future meeting as the
+  client's last contact.
 - **One layout on every page:** the feed with a "Planned" card on the
   page, the composer in a drawer the host LiveView owns
   (`Web.InteractionsDrawer`: `init/2`, `open/2`, `handle_info/3`,

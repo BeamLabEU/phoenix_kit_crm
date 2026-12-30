@@ -27,6 +27,27 @@ defmodule PhoenixKitCRM.I18nTest do
     end
   end
 
+  # These msgids are looked up at runtime (tab and column labels), so they must
+  # outlive their macro call sites. `mix gettext.extract` puts the flag back on
+  # every run, and a flagged entry goes with its last call site.
+  describe "hand-maintained msgids" do
+    test "carry no elixir-autogen flag" do
+      root = Path.expand("../../priv/gettext", __DIR__)
+      files = [Path.join(root, "default.pot") | Path.wildcard("#{root}/*/LC_MESSAGES/default.po")]
+      assert length(files) == 4
+
+      for file <- files, msgid <- ~w(CRM Organizations Organization) do
+        message =
+          Enum.find(Expo.PO.parse_file!(file).messages, &(IO.iodata_to_binary(&1.msgid) == msgid))
+
+        assert message, "#{file} has no #{inspect(msgid)}"
+
+        refute Expo.Message.has_flag?(message, "elixir-autogen"),
+               "#{Path.relative_to_cwd(file)}: strip the elixir-autogen flag from #{inspect(msgid)}"
+      end
+    end
+  end
+
   describe "Tab.localized_label/1 against the module's catalogue" do
     test "ru locale resolves the parent 'CRM' tab to 'CRM'" do
       parent = Enum.find(PhoenixKitCRM.admin_tabs(), &(&1.id == :admin_crm))
