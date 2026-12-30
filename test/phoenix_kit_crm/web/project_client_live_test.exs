@@ -80,7 +80,11 @@ defmodule PhoenixKitCRM.Web.ProjectClientLiveTest do
     assert html =~ "Client not set."
     refute html =~ "Recent interactions"
 
-    for {locale, text} <- [{"et", "Klient määramata."}, {"ru", "Клиент не указан."}] do
+    for {locale, text} <- [
+          {"et", "Klient määramata."},
+          {"ru", "Клиент не указан."},
+          {"uk", "Клієнта не вказано."}
+        ] do
       assert Gettext.with_locale(PhoenixKitCRM.Gettext, locale, fn ->
                Gettext.gettext(PhoenixKitCRM.Gettext, "Client not set.")
              end) == text

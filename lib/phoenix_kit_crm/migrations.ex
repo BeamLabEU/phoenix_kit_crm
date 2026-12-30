@@ -683,7 +683,7 @@ defmodule PhoenixKitCRM.Migrations do
   # `party_roles.role` stores; `data` holds the translated `name` /
   # `description` (core's multilang shape). The four seeded rows are `builtin`
   # and carry no `data`: their names are the gettext strings, so the existing
-  # en/et/ru translations stay the default until an admin overrides them.
+  # en/et/ru/uk translations stay the default until an admin overrides them.
   # Positions are spaced so a role can be slotted between two others.
   #
   # The CHECK is replaced by a FK with ON DELETE/UPDATE RESTRICT: a role in use

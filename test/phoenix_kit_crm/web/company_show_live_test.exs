@@ -192,7 +192,8 @@ defmodule PhoenixKitCRM.Web.CompanyShowLiveTest do
 
     for {locale, text} <- [
           {"et", "Sellel ettevõttel pole veel kontakte."},
-          {"ru", "У этой компании пока нет контактов."}
+          {"ru", "У этой компании пока нет контактов."},
+          {"uk", "У цієї компанії ще немає контактів."}
         ] do
       assert Gettext.with_locale(PhoenixKitCRM.Gettext, locale, fn ->
                Gettext.gettext(PhoenixKitCRM.Gettext, msgid)

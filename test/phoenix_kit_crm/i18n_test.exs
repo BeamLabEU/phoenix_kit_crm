@@ -34,7 +34,7 @@ defmodule PhoenixKitCRM.I18nTest do
     test "carry no elixir-autogen flag" do
       root = Path.expand("../../priv/gettext", __DIR__)
       files = [Path.join(root, "default.pot") | Path.wildcard("#{root}/*/LC_MESSAGES/default.po")]
-      assert length(files) == 4
+      assert length(files) == 5
 
       for file <- files, msgid <- ~w(CRM Organizations Organization) do
         message =
@@ -106,7 +106,7 @@ defmodule PhoenixKitCRM.I18nTest do
                Enum.map(~w(general roles party-roles), &(section.path <> "?tab=" <> &1))
     end
 
-    for locale <- ~w(et ru) do
+    for locale <- ~w(et ru uk) do
       test "the description, groups and items are translated in #{locale}" do
         Gettext.with_locale(CRMGettext, unquote(locale), fn ->
           section = crm_section()

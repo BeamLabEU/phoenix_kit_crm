@@ -200,8 +200,12 @@ defmodule PhoenixKitCRM.ExternalRefTest do
     end
   end
 
-  test "the form labels are translated in et and ru" do
-    for {locale, expected} <- [{"et", "Väline viide"}, {"ru", "Внешняя ссылка"}] do
+  test "the form labels are translated in et, ru and uk" do
+    for {locale, expected} <- [
+          {"et", "Väline viide"},
+          {"ru", "Внешняя ссылка"},
+          {"uk", "Зовнішнє посилання"}
+        ] do
       Gettext.with_locale(PhoenixKitCRM.Gettext, locale, fn ->
         assert Gettext.gettext(PhoenixKitCRM.Gettext, "External reference") == expected
       end)

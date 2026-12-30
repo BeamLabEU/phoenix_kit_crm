@@ -27,7 +27,11 @@ defmodule PhoenixKitCRM.Web.ContactFormLiveTest do
     assert view |> element("#contact-company option[value='']") |> render() =~
              "— Company not set —"
 
-    for {locale, text} <- [{"et", "— Ettevõte määramata —"}, {"ru", "— Компания не указана —"}] do
+    for {locale, text} <- [
+          {"et", "— Ettevõte määramata —"},
+          {"ru", "— Компания не указана —"},
+          {"uk", "— Компанію не вказано —"}
+        ] do
       assert Gettext.with_locale(PhoenixKitCRM.Gettext, locale, fn ->
                Gettext.gettext(PhoenixKitCRM.Gettext, "— Company not set —")
              end) == text
