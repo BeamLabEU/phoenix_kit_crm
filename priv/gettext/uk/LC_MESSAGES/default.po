@@ -62,7 +62,7 @@ msgstr "Повне ім'я"
 
 #: lib/phoenix_kit_crm/column_config.ex
 msgid "Last Confirmed"
-msgstr "Останнє підтвердження"
+msgstr "Востаннє підтверджено"
 
 #: lib/phoenix_kit_crm/column_config.ex
 msgid "Location"
@@ -345,8 +345,8 @@ msgstr[2] "%{count} хвилин тому"
 msgid "%{count} of them already has a different locale set — it will be overwritten."
 msgid_plural "%{count} of them already have a different locale set — they will be overwritten."
 msgstr[0] "%{count} з них уже має іншу локаль — її буде перезаписано."
-msgstr[1] "%{count} з них уже мають іншу локаль — її буде перезаписано."
-msgstr[2] "%{count} з них уже мають іншу локаль — її буде перезаписано."
+msgstr[1] "%{count} з них уже мають інші локалі — їх буде перезаписано."
+msgstr[2] "%{count} з них уже мають інші локалі — їх буде перезаписано."
 
 #: lib/phoenix_kit_crm/web/list_members_live.ex:530
 #, elixir-autogen, elixir-format
@@ -663,7 +663,7 @@ msgstr "Контакт збережено"
 #: lib/phoenix_kit_crm/web/contact_form_live.ex:610
 #, elixir-autogen, elixir-format
 msgid "Contact saved, but the company link, login, or roles couldn't all be applied — please re-check and save."
-msgstr "Контакт збережено, але не вдалося застосувати зв'язок із компанією, вхід або ролі — перевірте та збережіть ще раз."
+msgstr "Контакт збережено, але не все вдалося застосувати (зв'язок із компанією, вхід, ролі) — перевірте та збережіть ще раз."
 
 #: lib/phoenix_kit_crm/activity_labels.ex:22
 #, elixir-autogen, elixir-format
@@ -1162,12 +1162,12 @@ msgstr "Обліковий запис для входу"
 #: lib/phoenix_kit_crm/activity_labels.ex:62
 #, elixir-autogen, elixir-format
 msgid "Login connected"
-msgstr "Вхід підключено"
+msgstr "Обліковий запис для входу під'єднано"
 
 #: lib/phoenix_kit_crm/activity_labels.ex:65
 #, elixir-autogen, elixir-format
 msgid "Login disconnected"
-msgstr "Вхід відключено"
+msgstr "Обліковий запис для входу від'єднано"
 
 #: lib/phoenix_kit_crm/activity_labels.ex:93
 #, elixir-autogen, elixir-format
@@ -1228,7 +1228,7 @@ msgstr "Переміщення…"
 #: lib/phoenix_kit_crm/web/party_role_form_live.ex:212
 #, elixir-autogen, elixir-format
 msgid "Name"
-msgstr "Назва"
+msgstr "Назва / ім'я"
 
 #: lib/phoenix_kit_crm/web/list_members_live.ex:426
 #, elixir-autogen, elixir-format
@@ -1646,7 +1646,7 @@ msgstr "Пошук за email або ім'ям"
 #: lib/phoenix_kit_crm/web/contacts_live.ex:138
 #, elixir-autogen, elixir-format
 msgid "Search name/email"
-msgstr "Пошук за ім'ям або email"
+msgstr "Пошук за назвою, ім'ям або email"
 
 #: lib/phoenix_kit_crm/web/interactions_component.ex:2194
 #, elixir-autogen, elixir-format
@@ -1678,7 +1678,7 @@ msgstr "Встановити поточний час"
 #: lib/phoenix_kit_crm/web/list_import_live.ex:393
 #, elixir-autogen, elixir-format
 msgid "Showing the first %{n} of %{total} rows."
-msgstr "Показано перші %{n} з %{total} рядків."
+msgstr "Показано рядки: перші %{n} із %{total}."
 
 #: lib/phoenix_kit_crm/web/list_form_live.ex:160
 #, elixir-autogen, elixir-format
@@ -2059,12 +2059,12 @@ msgstr "Партнери"
 #: lib/phoenix_kit_crm/web/company_show_live.ex:801
 #, elixir-autogen
 msgid "Supplied items"
-msgstr "Товари, що постачаються"
+msgstr "Позиції, що постачаються"
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:827
 #, elixir-autogen
 msgid "Manufactured items"
-msgstr "Товари, що виробляються"
+msgstr "Позиції, що виробляються"
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:788
 #, elixir-autogen
@@ -2074,27 +2074,27 @@ msgstr "У каталозі ще нічого немає"
 #: lib/phoenix_kit_crm/web/company_show_live.ex:792
 #, elixir-autogen
 msgid "Give this company the supplier or manufacturer role, then pick it when sourcing an item."
-msgstr "Призначте цій компанії роль постачальника або виробника, а потім вибирайте її як джерело постачання товару."
+msgstr "Призначте цій компанії роль постачальника або виробника, а потім вибирайте її, коли вказуєте джерело постачання позиції."
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:817
 #, elixir-autogen
 msgid "No items sourced from this company yet"
-msgstr "Поки що жоден товар не постачається цією компанією"
+msgstr "Поки що жодна позиція не постачається цією компанією"
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:843
 #, elixir-autogen
 msgid "No items name this company as their manufacturer yet"
-msgstr "Поки що в жодному товарі цю компанію не вказано виробником"
+msgstr "Поки що в жодній позиції цю компанію не вказано виробником"
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:808
 #, elixir-autogen
 msgid "This company no longer has the supplier role, but items still source from it."
-msgstr "Ця компанія більше не має ролі постачальника, але її досі вказано джерелом постачання товарів."
+msgstr "Ця компанія більше не має ролі постачальника, але її досі вказано джерелом постачання позицій."
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:834
 #, elixir-autogen
 msgid "This company no longer has the manufacturer role, but items still name it as their manufacturer."
-msgstr "Ця компанія більше не має ролі виробника, але її досі вказано виробником у товарах."
+msgstr "Ця компанія більше не має ролі виробника, але її досі вказано виробником у позиціях."
 
 #: lib/phoenix_kit_crm/web/organizations_view.ex:416
 #, elixir-autogen
@@ -2175,7 +2175,7 @@ msgstr "Прив'язати наявну компанію"
 #: lib/phoenix_kit_crm/web/organizations_view.ex:525
 #, elixir-autogen
 msgid "Link existing…"
-msgstr "Прив'язати наявний…"
+msgstr "Прив'язати наявний запис…"
 
 #: lib/phoenix_kit_crm/web/organizations_view.ex:505
 #, elixir-autogen
@@ -2317,7 +2317,7 @@ msgstr "— виберіть обліковий запис —"
 #: lib/phoenix_kit_crm/web/company_show_live.ex:552
 #, elixir-autogen
 msgid "These items could not be displayed. The Catalogues module may be unavailable."
-msgstr "Не вдалося показати ці товари. Можливо, модуль «Каталоги» недоступний."
+msgstr "Не вдалося показати ці позиції. Можливо, модуль «Каталоги» недоступний."
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:695
 #, elixir-autogen, elixir-format
@@ -2337,7 +2337,7 @@ msgstr "Документи цього контакту, додані тут, а 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:764
 #, elixir-autogen, elixir-format
 msgid "Items that name this company as their supplier or manufacturer. That is set on the item itself, in the catalogue, on its Suppliers and Manufacturer tab."
-msgstr "Товари, у яких цю компанію вказано постачальником або виробником. Це задається в самому товарі в каталозі, на вкладці «Постачальники та виробник»."
+msgstr "Позиції, у яких цю компанію вказано постачальником або виробником. Це задається в самій позиції в каталозі, на вкладці «Постачальники та виробник»."
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:687
 #, elixir-autogen, elixir-format
@@ -2352,7 +2352,7 @@ msgstr "У цієї компанії ще немає контактів."
 #: lib/phoenix_kit_crm/web/company_show_live.ex:890
 #, elixir-autogen, elixir-format
 msgid "Notes about the company as a whole, written here. A note about one product it supplies (a promised discount, say) belongs on that item's Suppliers tab in the catalogue, not here."
-msgstr "Тут записують нотатки про компанію загалом. Нотатка про окремий товар, який вона постачає (наприклад, обіцяна знижка), має бути на вкладці «Постачальники» цього товару в каталозі, а не тут."
+msgstr "Тут записують нотатки про компанію загалом. Нотатка про окремий товар, який вона постачає (наприклад, обіцяна знижка), має бути на вкладці «Постачальники» відповідної позиції в каталозі, а не тут."
 
 #: lib/phoenix_kit_crm/web/contact_show_live.ex:566
 #, elixir-autogen, elixir-format
@@ -2584,7 +2584,7 @@ msgstr "Неактивні"
 #: lib/phoenix_kit_crm/web/company_show_live.ex:731
 #, elixir-autogen, elixir-format
 msgid "Interactions with this company itself, and — under People — everything logged on its contacts. Log company-level ones here; a person's own are logged on their page."
-msgstr "Взаємодії із самою компанією, а під фільтром «Люди» — усе, що записано в її контактів. Взаємодії рівня компанії записуйте тут; особисті записують на сторінці людини."
+msgstr "Взаємодії із самою компанією, а під фільтром «Люди» — усе, що записано для її контактів. Взаємодії рівня компанії записуйте тут; особисті записують на сторінці людини."
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:750
 #: lib/phoenix_kit_crm/web/interactions_component.ex:1721
@@ -2723,7 +2723,7 @@ msgstr "Зустріч збережено, але деякі записи час
 #: lib/phoenix_kit_crm/web/interactions_component.ex:2040
 #, elixir-autogen, elixir-format
 msgid "minutes"
-msgstr "хвилин"
+msgstr "хв"
 
 #: lib/phoenix_kit_crm/web/interactions_component.ex:2024
 #, elixir-autogen, elixir-format
@@ -2808,7 +2808,7 @@ msgstr "Хвилини на кожного учасника, як записан
 #: lib/phoenix_kit_crm/web/interactions_component.ex:2040
 #, elixir-autogen, elixir-format
 msgid "minutes, logged"
-msgstr "хвилин, внесено"
+msgstr "хв, внесено"
 
 #: lib/phoenix_kit_crm/web/interactions_component.ex:976
 #, elixir-autogen, elixir-format
@@ -2895,13 +2895,13 @@ msgstr "Взаємодію заплановано"
 #: lib/phoenix_kit_crm/web/interactions_component.ex:1892
 #, elixir-autogen, elixir-format
 msgid "It did not take place. Say why below; time it still cost (the drive there, the wait) can be given as usual."
-msgstr "Це не відбулося. Напишіть нижче чому; витрачений на це час (дорогу, очікування) можна вказати, як зазвичай."
+msgstr "Це не відбулося. Напишіть нижче чому; витрачений на це час (на дорогу, на очікування) можна вказати, як зазвичай."
 
 #: lib/phoenix_kit_crm/web/interactions_component.ex:1842
 #: lib/phoenix_kit_crm/web/interactions_drawer.ex:138
 #, elixir-autogen, elixir-format
 msgid "It was cancelled"
-msgstr "Це скасовано"
+msgstr "Подію скасовано"
 
 #: lib/phoenix_kit_crm/web/interactions_component.ex:1798
 #, elixir-autogen, elixir-format
@@ -2968,7 +2968,7 @@ msgstr "Клієнт"
 #: lib/phoenix_kit_crm/web/interactions_component.ex:2286
 #, elixir-autogen, elixir-format
 msgid "Logged on the project \"%{name}\" for the same client; it is changed there."
-msgstr "Записано в проєкті \"%{name}\" для того самого клієнта; змінюється там."
+msgstr "Записано в проєкті «%{name}» для того самого клієнта; змінюється там."
 
 #: lib/phoenix_kit_crm/web/interactions_component.ex:1694
 #, elixir-autogen, elixir-format
@@ -3103,7 +3103,7 @@ msgstr "Ключ не можна змінити."
 #: lib/phoenix_kit_crm/web/party_role_form_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "The stable code stored on each company and person and used by other modules. Made from the name; it cannot be changed later."
-msgstr "Постійний код, що зберігається в кожної компанії та людини й використовується іншими модулями. Утворюється з назви; змінити його пізніше не можна."
+msgstr "Постійний код, що зберігається для кожної компанії та людини й використовується іншими модулями. Утворюється з назви; змінити його пізніше не можна."
 
 #: lib/phoenix_kit_crm/web/settings_live.ex:125
 #, elixir-autogen, elixir-format
@@ -3151,12 +3151,12 @@ msgstr "Дзеркальний обліковий запис прив'язано
 #: lib/phoenix_kit_crm/web/settings_live.ex:73
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to change the CRM settings."
-msgstr "Ви не маєте дозволу змінювати налаштування CRM."
+msgstr "У вас немає дозволу змінювати налаштування CRM."
 
 #: lib/phoenix_kit_crm/web/role_view.ex:63
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to see the CRM role pages."
-msgstr "Ви не маєте дозволу переглядати сторінки ролей CRM."
+msgstr "У вас немає дозволу переглядати сторінки ролей CRM."
 
 #: lib/phoenix_kit_crm/web/company_form_live.ex:264
 #: lib/phoenix_kit_crm/web/contact_form_live.ex:273
@@ -3194,7 +3194,7 @@ msgstr "Створити керовану організацію"
 #: lib/phoenix_kit_crm/web/company_form_live.ex:171
 #, elixir-autogen
 msgid "Use your own administrator account to create a managed organization."
-msgstr "Щоб створити керовану організацію, увійдіть у власний обліковий запис адміністратора."
+msgstr "Для створення керованої організації увійдіть у свій обліковий запис адміністратора."
 
 #: lib/phoenix_kit_crm/web/company_form_live.ex:192
 #, elixir-autogen
@@ -3233,7 +3233,7 @@ msgstr "Прив'язано до дзеркального облікового �
 #: lib/phoenix_kit_crm/web/contact_show_live.ex:428
 #, elixir-autogen
 msgid "External reference"
-msgstr "Зовнішнє посилання"
+msgstr "Запис у зовнішній системі"
 
 #: lib/phoenix_kit_crm/web/company_form_live.ex:612
 #: lib/phoenix_kit_crm/web/contact_form_live.ex:734

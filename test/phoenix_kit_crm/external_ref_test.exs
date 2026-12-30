@@ -204,7 +204,7 @@ defmodule PhoenixKitCRM.ExternalRefTest do
     for {locale, expected} <- [
           {"et", "Väline viide"},
           {"ru", "Внешняя ссылка"},
-          {"uk", "Зовнішнє посилання"}
+          {"uk", "Запис у зовнішній системі"}
         ] do
       Gettext.with_locale(PhoenixKitCRM.Gettext, locale, fn ->
         assert Gettext.gettext(PhoenixKitCRM.Gettext, "External reference") == expected
