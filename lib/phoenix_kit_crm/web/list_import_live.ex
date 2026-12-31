@@ -477,7 +477,10 @@ defmodule PhoenixKitCRM.Web.ListImportLive do
 
   defp report_stats(assigns) do
     ~H"""
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+    <div class={[
+      "grid grid-cols-2 sm:grid-cols-3 gap-3",
+      if(@report.skipped.invalid_row > 0, do: "lg:grid-cols-7", else: "lg:grid-cols-6")
+    ]}>
       <.stat_card
         variant="plain"
         compact

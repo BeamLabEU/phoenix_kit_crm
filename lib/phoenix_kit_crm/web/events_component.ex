@@ -137,7 +137,15 @@ defmodule PhoenixKitCRM.Web.EventsComponent do
                 <span :if={detail} class="text-base-content/60">— {detail}</span>
               </div>
               <div class="text-xs text-base-content/50" title={format_at(e.inserted_at, @tz)}>
-                <.actor_name entry={e} /> · <.time_ago datetime={e.inserted_at} class="" />
+                <.actor_name entry={e} /> ·
+                <%!-- `<.time_ago>` titles itself in the site's zone; letting the pointer
+                     through keeps the row's title, in the viewer's. --%>
+                <.time_ago
+                  id={"crm-event-time-#{e.uuid}"}
+                  datetime={e.inserted_at}
+                  class="pointer-events-none"
+                  live
+                />
               </div>
             </div>
           </li>
@@ -149,6 +157,7 @@ defmodule PhoenixKitCRM.Web.EventsComponent do
             total_pages={@total_pages}
             on_page="events_page"
             target={@myself}
+            ends
           />
         </div>
       </div>

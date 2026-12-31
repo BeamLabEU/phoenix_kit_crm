@@ -195,6 +195,8 @@ defmodule PhoenixKitCRM.Web.ListImportLiveTest do
     assert html =~ "Already in list"
     assert html =~ "Invalid email"
     assert html =~ "Duplicate in file"
+    # Six counts, six columns: the seventh tile shows only when a row failed to save.
+    assert html =~ "lg:grid-cols-6"
     assert html =~ "existing@example.com"
     assert html =~ "dup@example.com"
   end

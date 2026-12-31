@@ -42,6 +42,24 @@ defmodule PhoenixKitCRM.Web.ListMembersLiveTest do
     assert html =~ "Alice Wonder"
   end
 
+  test "the pager turns the page and disables the side with nothing behind it", %{conn: conn} do
+    list = list_fixture()
+    for _ <- 1..26, do: {:ok, _} = Lists.add_contact_to_list(contact_fixture(), list)
+
+    {:ok, view, html} = live(conn, "/en/admin/crm/lists/#{list.uuid}/members")
+
+    assert html =~ "Page 1"
+    refute has_element?(view, "[phx-click='prev_page']:not([disabled])")
+
+    view |> element("[phx-click='next_page']") |> render_click()
+
+    assert render(view) =~ "Page 2"
+    refute has_element?(view, "[phx-click='next_page']:not([disabled])")
+
+    view |> element("[phx-click='prev_page']") |> render_click()
+    assert render(view) =~ "Page 1"
+  end
+
   test "the trail is CRM / Lists / <list> / Members in the chrome, with no in-body heading",
        %{conn: conn} do
     list = list_fixture(%{"name" => "Beta Testers"})

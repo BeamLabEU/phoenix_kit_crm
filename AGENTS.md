@@ -578,13 +578,17 @@ Adoption rules:
   Core's chain always runs ahead of this one, so adoption's presence-only check
   is safe: by the time V01 runs, every adopted table is already at core's
   current shape.
-- **Every statement is idempotent** (`IF NOT EXISTS`, guarded `DO $$ …
-  pg_constraint … $$`, `COMMENT`), so the chain replays safely. A one-time
+- **Every statement is idempotent** (`IF NOT EXISTS`, `DO` blocks guarded on
+  `pg_constraint`, `COMMENT`), so the chain replays safely. A one-time
   data copy (V07) guards on the `crm_view_prefs_copied_at` settings row it
   writes after copying (and on core's table being present), so a replay
   changes nothing.
   `up_statements/1` returns the SQL as data — the testable single source.
 - **`down/1` drops nothing.** It only unstamps or re-stamps the marker.
+- **The marker is read, the prefix validated and a constraint guarded through
+  core's `PhoenixKit.Migrations.ModuleChain`**, never a private copy. A catalog
+  that cannot be read raises there; the old reader answered `0`, which means
+  "not installed" and has core write a migration from V1.
 
 Module-owned tables:
 
