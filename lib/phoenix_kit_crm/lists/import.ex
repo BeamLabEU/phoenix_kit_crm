@@ -65,6 +65,7 @@ defmodule PhoenixKitCRM.Lists.Import do
 
   require Logger
 
+  alias PhoenixKit.Utils.Values
   alias PhoenixKitCRM.Lists
   alias PhoenixKitCRM.Lists.ImportReport
   alias PhoenixKitCRM.Schemas.{Contact, ContactList}
@@ -315,7 +316,7 @@ defmodule PhoenixKitCRM.Lists.Import do
   defp fetch_cell(row, index, key) do
     case Map.get(index, key) do
       nil -> nil
-      idx -> row |> Enum.at(idx) |> blank_to_nil()
+      idx -> row |> Enum.at(idx) |> Values.presence()
     end
   end
 
@@ -333,7 +334,7 @@ defmodule PhoenixKitCRM.Lists.Import do
   end
 
   defp text_row({raw_line, line}, acc) do
-    case blank_to_nil(raw_line) do
+    case Values.presence(raw_line) do
       nil ->
         acc
 
@@ -344,15 +345,6 @@ defmodule PhoenixKitCRM.Lists.Import do
 
   defp strip_bom(<<0xEF, 0xBB, 0xBF, rest::binary>>), do: rest
   defp strip_bom(content), do: content
-
-  defp blank_to_nil(nil), do: nil
-
-  defp blank_to_nil(value) do
-    case String.trim(value) do
-      "" -> nil
-      trimmed -> trimmed
-    end
-  end
 
   # ── Row pipeline ────────────────────────────────────────────────────
   #
