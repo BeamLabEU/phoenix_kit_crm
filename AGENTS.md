@@ -17,11 +17,12 @@ discovers it by adding the package to `deps` — no other config. The one option
 Orders tab (a module exporting `orders_for_contact/1`, returning maps with
 `:number`, `:path`, `:inserted_at`); unset, the tab is hidden.
 
-- **Depends on:** `phoenix_kit` `>= 3.14.1 and < 4.0.0` (Hex — 3.14.1 is
+- **Depends on:** `phoenix_kit` `>= 3.15.0 and < 4.0.0` (Hex — 3.15.0 is
   the core this release is verified against; it carries `PhoenixKitWeb.Actor`,
   `Activity.log/3`, `ResourceFolders`, `PhoenixKitWeb.Attachments`,
   `Users.ViewPrefs`, the Settings overview that reads the settings tab's
-  `metadata`, and `PhoenixKitWeb.PageHeading`; the compound form keeps the ceiling open across every core
+  `metadata`, `PhoenixKitWeb.PageHeading`, and
+  `PhoenixKit.Migrations.ModuleChain`; the compound form keeps the ceiling open across every core
   3.x), `phoenix_kit_comments` `~> 0.5` (hard — the contact and company
   profiles `use PhoenixKitComments.Embed` at compile time, so the dep cannot
   be optional; the Comments *tab* is still
@@ -454,7 +455,7 @@ still made, and the conflict modal (`account_locked`) and the flash say so.
 
 **Managed mirrors.** `ManagedMirror` offers the explicit creation option through
 core's managed-organization API, which every core since 3.5.0 ships (the
-floor is 3.14.1). The signed-session actor and required first manager go to
+floor is 3.15.0). The signed-session actor and required first manager go to
 core's authorized lifecycle; a bare Scope/User or an email match grants no access. The company row
 is locked and re-read before creation to avoid orphaning a concurrent mirror.
 `Mirror.field_map/2` maps managed company email to `contact_email`; comparisons,
