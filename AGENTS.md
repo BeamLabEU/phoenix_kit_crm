@@ -142,10 +142,12 @@ Repo-specific aliases: `mix test.setup` (`ecto.create` + `ecto.migrate` on
   assigns the crumbs. A record with no page of its own (a party role) passes
   no path, so its heading is plain text.
 - **Gettext:** own backend `PhoenixKitCRM.Gettext` over `priv/gettext`
-  (en, et, ru). Modules add `use Gettext, backend: PhoenixKitCRM.Gettext`
+  (en, et, ru, uk). Modules add `use Gettext, backend: PhoenixKitCRM.Gettext`
   *after* the LiveView macro. Every tab carries
   `gettext_backend: PhoenixKitCRM.Gettext` (a test asserts it). Refresh with
-  `mix gettext.extract` then `mix gettext.merge priv/gettext`. Two groups of
+  `mix gettext.extract` then `mix gettext.merge priv/gettext`. `uk` must carry
+  every msgid of `default.pot` (`uk_locale_test.exs`), so a new string needs
+  its Ukrainian text in the same change. Two groups of
   msgids in `priv/gettext/default.pot` are **hand-maintained** because the
   extractor cannot see them: tab labels (plain strings in `Tab.new!(label:)`)
   and column labels (module-attribute literals in `column_config.ex` resolved
