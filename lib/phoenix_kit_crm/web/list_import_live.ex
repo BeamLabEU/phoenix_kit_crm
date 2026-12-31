@@ -477,35 +477,51 @@ defmodule PhoenixKitCRM.Web.ListImportLive do
 
   defp report_stats(assigns) do
     ~H"""
-    <div class="stats stats-vertical sm:stats-horizontal shadow overflow-x-auto">
-      <div class="stat">
-        <div class="stat-title">{@created_label}</div>
-        <div class="stat-value text-success text-2xl">{@report.created}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{gettext("Already in list")}</div>
-        <div class="stat-value text-2xl">{@report.skipped.already_in_list}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{gettext("Unsubscribed")}</div>
-        <div class="stat-value text-2xl">{@report.skipped.unsubscribed}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{gettext("Duplicate in file")}</div>
-        <div class="stat-value text-2xl">{@report.skipped.duplicate_in_file}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{gettext("No email")}</div>
-        <div class="stat-value text-2xl">{@report.skipped.no_email}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{gettext("Invalid email")}</div>
-        <div class="stat-value text-2xl">{@report.skipped.invalid_email}</div>
-      </div>
-      <div :if={@report.skipped.invalid_row > 0} class="stat">
-        <div class="stat-title">{gettext("Could not be saved")}</div>
-        <div class="stat-value text-2xl">{@report.skipped.invalid_row}</div>
-      </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+      <.stat_card
+        variant="plain"
+        compact
+        color="success"
+        title={@created_label}
+        value={@report.created}
+      />
+      <.stat_card
+        variant="plain"
+        compact
+        title={gettext("Already in list")}
+        value={@report.skipped.already_in_list}
+      />
+      <.stat_card
+        variant="plain"
+        compact
+        title={gettext("Unsubscribed")}
+        value={@report.skipped.unsubscribed}
+      />
+      <.stat_card
+        variant="plain"
+        compact
+        title={gettext("Duplicate in file")}
+        value={@report.skipped.duplicate_in_file}
+      />
+      <.stat_card
+        variant="plain"
+        compact
+        title={gettext("No email")}
+        value={@report.skipped.no_email}
+      />
+      <.stat_card
+        variant="plain"
+        compact
+        title={gettext("Invalid email")}
+        value={@report.skipped.invalid_email}
+      />
+      <.stat_card
+        :if={@report.skipped.invalid_row > 0}
+        variant="plain"
+        compact
+        title={gettext("Could not be saved")}
+        value={@report.skipped.invalid_row}
+      />
     </div>
     """
   end

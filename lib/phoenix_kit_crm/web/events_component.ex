@@ -100,28 +100,6 @@ defmodule PhoenixKitCRM.Web.EventsComponent do
   defp format_at(%DateTime{} = dt, tz) when is_binary(tz), do: format_local(dt, tz)
   defp format_at(_, _), do: ""
 
-  # Friendly "2 hours ago"; the absolute timestamp stays on the row title.
-  defp relative_time(%DateTime{} = dt, tz) do
-    case DateTime.diff(DateTime.utc_now(), dt, :second) do
-      d when d < 45 ->
-        gettext("just now")
-
-      d when d < 3600 ->
-        ngettext("%{count} minute ago", "%{count} minutes ago", max(div(d, 60), 1))
-
-      d when d < 86_400 ->
-        ngettext("%{count} hour ago", "%{count} hours ago", div(d, 3600))
-
-      d when d < 2_592_000 ->
-        ngettext("%{count} day ago", "%{count} days ago", div(d, 86_400))
-
-      _ ->
-        format_at(dt, tz)
-    end
-  end
-
-  defp relative_time(_, _), do: ""
-
   @impl true
   def render(assigns) do
     ~H"""
@@ -159,36 +137,19 @@ defmodule PhoenixKitCRM.Web.EventsComponent do
                 <span :if={detail} class="text-base-content/60">— {detail}</span>
               </div>
               <div class="text-xs text-base-content/50" title={format_at(e.inserted_at, @tz)}>
-                <.actor_name entry={e} /> · {relative_time(e.inserted_at, @tz)}
+                <.actor_name entry={e} /> · <.time_ago datetime={e.inserted_at} class="" />
               </div>
             </div>
           </li>
         </ul>
 
-        <div :if={@total_pages > 1} class="flex items-center justify-between gap-2 pt-3">
-          <button
-            type="button"
-            phx-target={@myself}
-            phx-click="events_page"
-            phx-value-page={@page - 1}
-            disabled={@page <= 1}
-            class="btn btn-ghost btn-sm"
-          >
-            <.icon name="hero-chevron-left" class="w-4 h-4" /> {gettext("Previous")}
-          </button>
-          <span class="text-xs text-base-content/60">
-            {gettext("Page %{page} of %{total}", page: @page, total: @total_pages)}
-          </span>
-          <button
-            type="button"
-            phx-target={@myself}
-            phx-click="events_page"
-            phx-value-page={@page + 1}
-            disabled={@page >= @total_pages}
-            class="btn btn-ghost btn-sm"
-          >
-            {gettext("Next")} <.icon name="hero-chevron-right" class="w-4 h-4" />
-          </button>
+        <div :if={@total_pages > 1} class="flex justify-center pt-3">
+          <.pagination_controls
+            page={@page}
+            total_pages={@total_pages}
+            on_page="events_page"
+            target={@myself}
+          />
         </div>
       </div>
     </div>
