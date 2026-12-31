@@ -655,27 +655,15 @@ defmodule PhoenixKitCRM.Web.ListMembersLive do
         </.table_default_body>
       </.table_default>
 
-      <div :if={@page > 1 or @has_more?} class="flex items-center justify-center gap-2">
-        <span class="text-sm text-base-content/60">{gettext("Page %{n}", n: @page)}</span>
-        <div class="join">
-          <button
-            type="button"
-            class="join-item btn btn-sm btn-ghost"
-            disabled={@page <= 1}
-            phx-click="prev_page"
-          >
-            <.icon name="hero-chevron-left" class="w-4 h-4" /> {gettext("Previous")}
-          </button>
-          <button
-            type="button"
-            class="join-item btn btn-sm btn-ghost"
-            disabled={!@has_more?}
-            phx-click="next_page"
-          >
-            {gettext("Next")} <.icon name="hero-chevron-right" class="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+      <.cursor_pager
+        :if={@page > 1 or @has_more?}
+        has_prev={@page > 1}
+        has_next={@has_more?}
+        on_prev="prev_page"
+        on_next="next_page"
+      >
+        {gettext("Page %{n}", n: @page)}
+      </.cursor_pager>
     </div>
     """
   end

@@ -11,7 +11,26 @@ msgstr ""
 "Language: ru\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: lib/phoenix_kit_crm.ex
+#: lib/phoenix_kit_crm/web/companies_live.ex:18
+#: lib/phoenix_kit_crm/web/company_form_live.ex:95
+#: lib/phoenix_kit_crm/web/company_form_live.ex:102
+#: lib/phoenix_kit_crm/web/company_show_live.ex:115
+#: lib/phoenix_kit_crm/web/comparison_live.ex:29
+#: lib/phoenix_kit_crm/web/contact_form_live.ex:97
+#: lib/phoenix_kit_crm/web/contact_form_live.ex:105
+#: lib/phoenix_kit_crm/web/contact_show_live.ex:87
+#: lib/phoenix_kit_crm/web/contacts_live.ex:18
+#: lib/phoenix_kit_crm/web/crm_live.ex:53
+#: lib/phoenix_kit_crm/web/list_form_live.ex:51
+#: lib/phoenix_kit_crm/web/list_form_live.ex:58
+#: lib/phoenix_kit_crm/web/list_import_live.ex:60
+#: lib/phoenix_kit_crm/web/list_members_live.ex:71
+#: lib/phoenix_kit_crm/web/lists_live.ex:23
+#: lib/phoenix_kit_crm/web/organizations_view.ex:57
+#: lib/phoenix_kit_crm/web/party_role_form_live.ex:75
+#: lib/phoenix_kit_crm/web/role_view.ex:35
+#: lib/phoenix_kit_crm/web/settings_live.ex:34
+#, elixir-autogen
 msgid "CRM"
 msgstr "CRM"
 
@@ -21,7 +40,8 @@ msgstr "CRM"
 msgid "Overview"
 msgstr "Обзор"
 
-#: lib/phoenix_kit_crm.ex
+#: lib/phoenix_kit_crm/web/organizations_view.ex:56
+#, elixir-autogen
 msgid "Organizations"
 msgstr "Организации"
 
@@ -58,8 +78,8 @@ msgstr "Последнее подтверждение"
 msgid "Location"
 msgstr "Местоположение"
 
-#: lib/phoenix_kit_crm/column_config.ex
 #: lib/phoenix_kit_crm/web/components/mirror_panel.ex:117
+#, elixir-autogen
 msgid "Organization"
 msgstr "Организация"
 
@@ -103,7 +123,7 @@ msgstr "Применить"
 #: lib/phoenix_kit_crm/web/interactions_component.ex:2236
 #: lib/phoenix_kit_crm/web/list_form_live.ex:190
 #: lib/phoenix_kit_crm/web/list_members_live.ex:583
-#: lib/phoenix_kit_crm/web/organizations_view.ex:479
+#: lib/phoenix_kit_crm/web/organizations_view.ex:477
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "Отмена"
@@ -198,7 +218,7 @@ msgstr "Настройки этого модуля будут появлятьс
 msgid "No eligible roles found."
 msgstr "Подходящих ролей не найдено."
 
-#: lib/phoenix_kit_crm/web/organizations_view.ex:442
+#: lib/phoenix_kit_crm/web/organizations_view.ex:441
 #, elixir-autogen, elixir-format
 msgid "No organization accounts yet."
 msgstr "Пока нет аккаунтов организаций."
@@ -280,14 +300,6 @@ msgstr[0] "%{count} общий контакт"
 msgstr[1] "%{count} общих контакта"
 msgstr[2] "%{count} общих контактов"
 
-#: lib/phoenix_kit_crm/web/events_component.ex:116
-#, elixir-autogen, elixir-format
-msgid "%{count} day ago"
-msgid_plural "%{count} days ago"
-msgstr[0] "%{count} день назад"
-msgstr[1] "%{count} дня назад"
-msgstr[2] "%{count} дней назад"
-
 #: lib/phoenix_kit_crm/activity_labels.ex:130
 #: lib/phoenix_kit_crm/activity_labels.ex:139
 #, elixir-autogen, elixir-format
@@ -296,14 +308,6 @@ msgid_plural "%{count} files"
 msgstr[0] "%{count} файл"
 msgstr[1] "%{count} файла"
 msgstr[2] "%{count} файлов"
-
-#: lib/phoenix_kit_crm/web/events_component.ex:113
-#, elixir-autogen, elixir-format
-msgid "%{count} hour ago"
-msgid_plural "%{count} hours ago"
-msgstr[0] "%{count} час назад"
-msgstr[1] "%{count} часа назад"
-msgstr[2] "%{count} часов назад"
 
 #: lib/phoenix_kit_crm/activity_labels.ex:133
 #: lib/phoenix_kit_crm/activity_labels.ex:140
@@ -321,14 +325,6 @@ msgid_plural "%{count} lists"
 msgstr[0] "%{count} список"
 msgstr[1] "%{count} списка"
 msgstr[2] "%{count} списков"
-
-#: lib/phoenix_kit_crm/web/events_component.ex:110
-#, elixir-autogen, elixir-format
-msgid "%{count} minute ago"
-msgid_plural "%{count} minutes ago"
-msgstr[0] "%{count} минуту назад"
-msgstr[1] "%{count} минуты назад"
-msgstr[2] "%{count} минут назад"
 
 #: lib/phoenix_kit_crm/web/list_members_live.ex:539
 #, elixir-autogen, elixir-format
@@ -372,7 +368,6 @@ msgstr "Действия"
 #: lib/phoenix_kit_crm/web/company_form_live.ex:722
 #: lib/phoenix_kit_crm/web/contact_form_live.ex:878
 #: lib/phoenix_kit_crm/web/list_form_live.ex:204
-#: lib/phoenix_kit_crm/web/lists_live.ex:88
 #: lib/phoenix_kit_crm/web/settings_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Active"
@@ -443,8 +438,8 @@ msgstr "Все (перезаписать текущую локаль)"
 msgid "Allow this person to log in"
 msgstr "Разрешить этому человеку входить в систему"
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:486
-#: lib/phoenix_kit_crm/web/list_import_live.ex:534
+#: lib/phoenix_kit_crm/web/list_import_live.ex:491
+#: lib/phoenix_kit_crm/web/list_import_live.ex:550
 #, elixir-autogen, elixir-format
 msgid "Already in list"
 msgstr "Уже в списке"
@@ -679,7 +674,7 @@ msgstr "Контакты во всём CRM с одинаковым адресо�
 msgid "Content language for this list's contacts. Can be bulk-applied to members from the list's page."
 msgstr "Язык содержимого для контактов этого списка. Его можно массово применить к участникам со страницы списка."
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:557
+#: lib/phoenix_kit_crm/web/list_import_live.ex:573
 #, elixir-autogen, elixir-format
 msgid "Could not accept this file"
 msgstr "Не удалось принять этот файл"
@@ -845,8 +840,8 @@ msgstr "Перетащите файлы сюда или нажмите, чтоб
 msgid "Duplicate emails"
 msgstr "Повторяющиеся email-адреса"
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:494
-#: lib/phoenix_kit_crm/web/list_import_live.ex:538
+#: lib/phoenix_kit_crm/web/list_import_live.ex:503
+#: lib/phoenix_kit_crm/web/list_import_live.ex:554
 #, elixir-autogen, elixir-format
 msgid "Duplicate in file"
 msgstr "Дубликат в файле"
@@ -878,7 +873,7 @@ msgstr "Email-адреса"
 
 #: lib/phoenix_kit_crm/web/company_show_live.ex:445
 #: lib/phoenix_kit_crm/web/contact_show_live.ex:279
-#: lib/phoenix_kit_crm/web/events_component.ex:132
+#: lib/phoenix_kit_crm/web/events_component.ex:110
 #, elixir-autogen, elixir-format
 msgid "Events"
 msgstr "События"
@@ -889,7 +884,7 @@ msgstr "События"
 msgid "File added"
 msgstr "Файл добавлен"
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:553
+#: lib/phoenix_kit_crm/web/list_import_live.ex:569
 #, elixir-autogen, elixir-format
 msgid "File is too large (max %{size})"
 msgstr "Файл слишком большой (макс. %{size})"
@@ -1021,8 +1016,8 @@ msgstr "Взаимодействие обновлено"
 msgid "Interactions"
 msgstr "Взаимодействия"
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:502
-#: lib/phoenix_kit_crm/web/list_import_live.ex:537
+#: lib/phoenix_kit_crm/web/list_import_live.ex:515
+#: lib/phoenix_kit_crm/web/list_import_live.ex:553
 #, elixir-autogen, elixir-format
 msgid "Invalid email"
 msgstr "Некорректный email"
@@ -1245,18 +1240,12 @@ msgstr "Новый контакт"
 msgid "New list"
 msgstr "Новый список"
 
-#: lib/phoenix_kit_crm/web/events_component.ex:190
-#: lib/phoenix_kit_crm/web/list_members_live.ex:675
-#, elixir-autogen, elixir-format
-msgid "Next"
-msgstr "Далее"
-
 #: lib/phoenix_kit_crm/web/comparison_live.ex:172
 #, elixir-autogen, elixir-format
 msgid "No active lists yet."
 msgstr "Активных списков пока нет."
 
-#: lib/phoenix_kit_crm/web/events_component.ex:146
+#: lib/phoenix_kit_crm/web/events_component.ex:124
 #, elixir-autogen, elixir-format
 msgid "No activity recorded yet."
 msgstr "Активность пока не зафиксирована."
@@ -1306,8 +1295,8 @@ msgstr "Контактов пока нет."
 msgid "No duplicate emails found."
 msgstr "Дублирующихся email не найдено."
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:498
-#: lib/phoenix_kit_crm/web/list_import_live.ex:536
+#: lib/phoenix_kit_crm/web/list_import_live.ex:509
+#: lib/phoenix_kit_crm/web/list_import_live.ex:552
 #, elixir-autogen, elixir-format
 msgid "No email"
 msgstr "Нет email"
@@ -1371,7 +1360,7 @@ msgstr "Заметки"
 msgid "One email address per line."
 msgstr "По одному email-адресу в строке."
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:556
+#: lib/phoenix_kit_crm/web/list_import_live.ex:572
 #, elixir-autogen, elixir-format
 msgid "Only .csv or .txt files are accepted"
 msgstr "Принимаются только файлы .csv или .txt"
@@ -1389,12 +1378,12 @@ msgstr[0] "Сюда можно добавлять только изображе�
 msgstr[1] "Сюда можно добавлять только изображения — пропущено %{count} файла другого типа."
 msgstr[2] "Сюда можно добавлять только изображения — пропущено %{count} файлов другого типа."
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:555
+#: lib/phoenix_kit_crm/web/list_import_live.ex:571
 #, elixir-autogen, elixir-format
 msgid "Only one file at a time"
 msgstr "Можно загрузить только один файл за раз"
 
-#: lib/phoenix_kit_crm/web/events_component.ex:138
+#: lib/phoenix_kit_crm/web/events_component.ex:116
 #, elixir-autogen, elixir-format
 msgid "Open in Activity log"
 msgstr "Открыть в журнале активности"
@@ -1409,15 +1398,10 @@ msgstr "Необязательно"
 msgid "Other"
 msgstr "Другое"
 
-#: lib/phoenix_kit_crm/web/list_members_live.ex:659
+#: lib/phoenix_kit_crm/web/list_members_live.ex:665
 #, elixir-autogen, elixir-format
 msgid "Page %{n}"
 msgstr "Страница %{n}"
-
-#: lib/phoenix_kit_crm/web/events_component.ex:180
-#, elixir-autogen, elixir-format
-msgid "Page %{page} of %{total}"
-msgstr "Страница %{page} из %{total}"
 
 #: lib/phoenix_kit_crm/web/list_import_live.ex:299
 #: lib/phoenix_kit_crm/web/list_import_live.ex:353
@@ -1484,12 +1468,6 @@ msgstr "Предпросмотр"
 #, elixir-autogen, elixir-format
 msgid "Preview of %{source} — nothing has been imported yet."
 msgstr "Предпросмотр: %{source} — пока ничего не импортировано."
-
-#: lib/phoenix_kit_crm/web/events_component.ex:177
-#: lib/phoenix_kit_crm/web/list_members_live.ex:667
-#, elixir-autogen, elixir-format
-msgid "Previous"
-msgstr "Назад"
 
 #: lib/phoenix_kit_crm/web/list_members_live.ex:439
 #, elixir-autogen, elixir-format
@@ -1729,7 +1707,7 @@ msgid "Subscribable"
 msgstr "Подписка доступна"
 
 #: lib/phoenix_kit_crm/web/list_members_live.ex:476
-#: lib/phoenix_kit_crm/web/list_members_live.ex:699
+#: lib/phoenix_kit_crm/web/list_members_live.ex:687
 #, elixir-autogen, elixir-format
 msgid "Subscribed"
 msgstr "Подписан"
@@ -1813,8 +1791,8 @@ msgstr "Восстановление из архива…"
 msgid "Unknown"
 msgstr "Неизвестно"
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:490
-#: lib/phoenix_kit_crm/web/list_import_live.ex:535
+#: lib/phoenix_kit_crm/web/list_import_live.ex:497
+#: lib/phoenix_kit_crm/web/list_import_live.ex:551
 #, elixir-autogen, elixir-format
 msgid "Unsubscribed"
 msgstr "Отписан"
@@ -1851,7 +1829,7 @@ msgid "When"
 msgstr "Когда"
 
 #: lib/phoenix_kit_crm/web/list_import_live.ex:373
-#: lib/phoenix_kit_crm/web/list_import_live.ex:517
+#: lib/phoenix_kit_crm/web/list_import_live.ex:533
 #, elixir-autogen, elixir-format
 msgid "Would import"
 msgstr "Будет импортировано"
@@ -1880,11 +1858,6 @@ msgstr "создайте её"
 #, elixir-autogen, elixir-format
 msgid "is required to enable login"
 msgstr "обязателен для включения входа"
-
-#: lib/phoenix_kit_crm/web/events_component.ex:107
-#, elixir-autogen, elixir-format
-msgid "just now"
-msgstr "только что"
 
 #: lib/phoenix_kit_crm/web/media_component.ex:93
 #, elixir-autogen, elixir-format
@@ -2134,7 +2107,7 @@ msgstr "Не удалось связать эту компанию"
 msgid "Could not unlink the mirror account"
 msgstr "Не удалось отвязать зеркальный аккаунт"
 
-#: lib/phoenix_kit_crm/web/organizations_view.ex:517
+#: lib/phoenix_kit_crm/web/organizations_view.ex:515
 #, elixir-autogen
 msgid "Create CRM company"
 msgstr "Создать компанию CRM"
@@ -2151,23 +2124,23 @@ msgstr "Чтобы зеркалировать компанию, включите
 
 #: lib/phoenix_kit_crm/web/company_form_live.ex:696
 #: lib/phoenix_kit_crm/web/contact_form_live.ex:852
-#: lib/phoenix_kit_crm/web/organizations_view.ex:481
+#: lib/phoenix_kit_crm/web/organizations_view.ex:479
 #, elixir-autogen
 msgid "Link"
 msgstr "Связать"
 
-#: lib/phoenix_kit_crm/web/organizations_view.ex:462
+#: lib/phoenix_kit_crm/web/organizations_view.ex:460
 #, elixir-autogen
 msgid "Link existing company"
 msgstr "Связать существующую компанию"
 
 #: lib/phoenix_kit_crm/web/components/mirror_panel.ex:71
-#: lib/phoenix_kit_crm/web/organizations_view.ex:525
+#: lib/phoenix_kit_crm/web/organizations_view.ex:523
 #, elixir-autogen
 msgid "Link existing…"
 msgstr "Связать существующий…"
 
-#: lib/phoenix_kit_crm/web/organizations_view.ex:505
+#: lib/phoenix_kit_crm/web/organizations_view.ex:503
 #, elixir-autogen
 msgid "Linked"
 msgstr "Связано"
@@ -2293,7 +2266,7 @@ msgstr "Отвязать"
 msgid "View account"
 msgstr "Открыть аккаунт"
 
-#: lib/phoenix_kit_crm/web/organizations_view.ex:474
+#: lib/phoenix_kit_crm/web/organizations_view.ex:472
 #, elixir-autogen
 msgid "— choose a company —"
 msgstr "— выберите компанию —"
@@ -2559,6 +2532,7 @@ msgstr "Нет контактов, соответствующих этому ф�
 
 #: lib/phoenix_kit_crm/web/companies_live.ex:384
 #: lib/phoenix_kit_crm/web/contacts_live.ex:364
+#: lib/phoenix_kit_crm/web/lists_live.ex:88
 #, elixir-autogen, elixir-format
 msgctxt "status filter tab"
 msgid "Active"
@@ -2629,7 +2603,7 @@ msgstr "Не удалось загрузить файл"
 msgid "Browse companies"
 msgstr "Перейти к компаниям"
 
-#: lib/phoenix_kit_crm/web/interactions_component.ex:520
+#: lib/phoenix_kit_crm/web/interactions_component.ex:513
 #, elixir-autogen, elixir-format
 msgid "The time could not be read."
 msgstr "Не удалось прочитать время."
@@ -3288,8 +3262,8 @@ msgstr "Выберите, какие роли получают страницу 
 msgid "Contact saved, but login was not enabled: that email belongs to an account that cannot be linked from the CRM."
 msgstr "Контакт сохранён, но вход не включён: этот адрес принадлежит учётной записи, которую нельзя связать из CRM."
 
-#: lib/phoenix_kit_crm/web/list_import_live.ex:506
-#: lib/phoenix_kit_crm/web/list_import_live.ex:539
+#: lib/phoenix_kit_crm/web/list_import_live.ex:522
+#: lib/phoenix_kit_crm/web/list_import_live.ex:555
 #, elixir-autogen, elixir-format
 msgid "Could not be saved"
 msgstr "Не удалось сохранить"

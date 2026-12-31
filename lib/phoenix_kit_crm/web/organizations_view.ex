@@ -438,9 +438,7 @@ defmodule PhoenixKitCRM.Web.OrganizationsView do
 
           <TableDefault.table_default_row :if={@users == []}>
             <TableDefault.table_default_cell colspan={length(@selected_columns) + 1}>
-              <div class="text-center text-base-content/50 py-8">
-                {gettext("No organization accounts yet.")}
-              </div>
+              <.empty_state title={gettext("No organization accounts yet.")} class="py-8" />
             </TableDefault.table_default_cell>
           </TableDefault.table_default_row>
         </TableDefault.table_default_body>

@@ -72,6 +72,7 @@ defmodule PhoenixKitCRM.Mirror do
   """
 
   alias PhoenixKit.Users.Auth.User
+  alias PhoenixKit.Utils.Values
   alias PhoenixKitCRM.Schemas.{Company, Contact}
 
   @type kind :: :company | :contact
@@ -320,13 +321,13 @@ defmodule PhoenixKitCRM.Mirror do
     [first_name, last_name]
     |> Enum.map_join(" ", &(&1 || ""))
     |> String.trim()
-    |> blank_to_nil()
+    |> Values.blank_to_nil()
   end
 
   defp split_name(nil), do: {nil, nil}
 
   defp split_name(name) when is_binary(name) do
-    case name |> String.trim() |> blank_to_nil() do
+    case name |> String.trim() |> Values.blank_to_nil() do
       nil ->
         {nil, nil}
 
@@ -344,10 +345,6 @@ defmodule PhoenixKitCRM.Mirror do
   # conflict or writes a stray "" instead of nil), then blank_to_nil.
   # Applied symmetrically to both sides of every comparison and every
   # value resolve/4 writes.
-  defp normalize(value) when is_binary(value), do: value |> String.trim() |> blank_to_nil()
-  defp normalize(value), do: blank_to_nil(value)
-
-  defp blank_to_nil(nil), do: nil
-  defp blank_to_nil(""), do: nil
-  defp blank_to_nil(value), do: value
+  defp normalize(value) when is_binary(value), do: value |> String.trim() |> Values.blank_to_nil()
+  defp normalize(value), do: Values.blank_to_nil(value)
 end

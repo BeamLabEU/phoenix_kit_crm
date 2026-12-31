@@ -64,9 +64,13 @@ defmodule PhoenixKitCRM.Migrations do
 
   use Ecto.Migration
 
+  alias PhoenixKit.Migrations.ModuleChain
+
   @current_version 11
   @marker_prefix "crm_schema:"
   @version_table "phoenix_kit_crm_contacts"
+  # A namespaced marker; a table without one (or with a foreign comment) reads 0.
+  @marker [marker_prefix: @marker_prefix]
 
   @spec current_version() :: pos_integer()
   def current_version, do: @current_version
@@ -80,41 +84,24 @@ defmodule PhoenixKitCRM.Migrations do
   migration (the protocol shape core's update task calls — `opts` with
   `:prefix`): the `crm_schema:<N>` marker when present; a marker-less or
   foreign-comment table reads as `0` (core-baseline shape — V1 is purely
-  adoptive, there is no pre-chain content to defend).
+  adoptive, there is no pre-chain content to defend). Read through core's
+  `PhoenixKit.Migrations.ModuleChain`: a catalog that cannot be read raises,
+  never answers `0`.
   """
-  def migrated_version_runtime(opts \\ []) do
-    prefix = validated_prefix(opts)
-
-    # classoid anchors the description join to pg_class (the projects
-    # chain's convention, via Legal/document_creator).
-    query = """
-    SELECT d.description
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    LEFT JOIN pg_description d
-      ON d.objoid = c.oid AND d.objsubid = 0 AND d.classoid = 'pg_class'::regclass
-    WHERE n.nspname = $1 AND c.relname = '#{@version_table}' AND c.relkind = 'r'
-    """
-
-    case PhoenixKit.RepoHelper.repo().query(query, [prefix]) do
-      {:ok, %{rows: [[@marker_prefix <> n]]}} -> parse_version(n)
-      _ -> 0
-    end
-  rescue
-    _ -> 0
-  end
+  def migrated_version_runtime(opts \\ []),
+    do: ModuleChain.migrated_version_runtime(@version_table, opts, @marker)
 
   @doc "Applies every chain version up to `current_version/0` (idempotent)."
   def up(opts \\ []) do
     opts
-    |> validated_prefix()
+    |> ModuleChain.prefix!()
     |> up_statements()
     |> Enum.each(&execute/1)
   end
 
   @doc "Rolls back to `target` (`:version` in `opts`). Never drops a table — see the moduledoc."
   def down(opts \\ []) do
-    prefix = validated_prefix(opts)
+    prefix = ModuleChain.prefix!(opts)
     target = if is_list(opts), do: Keyword.get(opts, :version, 0), else: 0
 
     prefix
@@ -131,7 +118,7 @@ defmodule PhoenixKitCRM.Migrations do
   """
   @spec up_statements(String.t()) :: [String.t()]
   def up_statements(prefix \\ "public") do
-    prefix = validated_prefix(prefix: prefix)
+    prefix = ModuleChain.prefix!(prefix: prefix)
     p = "#{prefix}."
 
     List.flatten([
@@ -163,7 +150,7 @@ defmodule PhoenixKitCRM.Migrations do
   @doc "The SQL `down/1` executes, as data (marker bookkeeping only)."
   @spec down_statements(String.t(), non_neg_integer()) :: [String.t()]
   def down_statements(prefix \\ "public", target \\ 0) do
-    prefix = validated_prefix(prefix: prefix)
+    prefix = ModuleChain.prefix!(prefix: prefix)
     p = "#{prefix}."
 
     if target > 0 do
@@ -185,13 +172,13 @@ defmodule PhoenixKitCRM.Migrations do
         updated_at timestamptz DEFAULT now() NOT NULL
       )
       """,
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_crm_role_settings",
         "phoenix_kit_crm_role_settings_pkey",
         "ALTER TABLE #{p}phoenix_kit_crm_role_settings ADD CONSTRAINT phoenix_kit_crm_role_settings_pkey PRIMARY KEY (role_uuid)"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_crm_role_settings",
         "phoenix_kit_crm_role_settings_role_uuid_fkey",
@@ -215,19 +202,19 @@ defmodule PhoenixKitCRM.Migrations do
       )
       """,
       "CREATE INDEX IF NOT EXISTS idx_crm_user_role_view_user ON #{p}phoenix_kit_crm_user_role_view USING btree (user_uuid)",
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_crm_user_role_view",
         "phoenix_kit_crm_user_role_view_pkey",
         "ALTER TABLE #{p}phoenix_kit_crm_user_role_view ADD CONSTRAINT phoenix_kit_crm_user_role_view_pkey PRIMARY KEY (uuid)"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_crm_user_role_view",
         "phoenix_kit_crm_user_role_view_user_scope_uniq",
         "ALTER TABLE #{p}phoenix_kit_crm_user_role_view ADD CONSTRAINT phoenix_kit_crm_user_role_view_user_scope_uniq UNIQUE (user_uuid, scope)"
       ),
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_crm_user_role_view",
         "phoenix_kit_crm_user_role_view_user_uuid_fkey",
@@ -630,7 +617,7 @@ defmodule PhoenixKitCRM.Migrations do
       "ALTER TABLE #{p}phoenix_kit_crm_interactions ADD COLUMN IF NOT EXISTS status varchar(20) NOT NULL DEFAULT 'happened'",
       "ALTER TABLE #{p}phoenix_kit_crm_interactions ADD COLUMN IF NOT EXISTS planned_at timestamptz",
       "ALTER TABLE #{p}phoenix_kit_crm_interactions ADD COLUMN IF NOT EXISTS location varchar(200)",
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_crm_interactions",
         "phoenix_kit_crm_interactions_status_check",
@@ -660,7 +647,7 @@ defmodule PhoenixKitCRM.Migrations do
       [
         "ALTER TABLE #{p}#{table} ADD COLUMN IF NOT EXISTS external_source varchar(50)",
         "ALTER TABLE #{p}#{table} ADD COLUMN IF NOT EXISTS external_id varchar(255)",
-        guarded_constraint(
+        ModuleChain.guarded_constraint(
           prefix,
           table,
           "#{table}_external_source_check",
@@ -722,7 +709,7 @@ defmodule PhoenixKitCRM.Migrations do
       ON CONFLICT (key) DO NOTHING
       """,
       "ALTER TABLE #{p}phoenix_kit_crm_party_roles DROP CONSTRAINT IF EXISTS phoenix_kit_crm_party_roles_role_check",
-      guarded_constraint(
+      ModuleChain.guarded_constraint(
         prefix,
         "phoenix_kit_crm_party_roles",
         "phoenix_kit_crm_party_roles_role_fkey",
@@ -913,57 +900,5 @@ defmodule PhoenixKitCRM.Migrations do
       "CREATE UNIQUE INDEX IF NOT EXISTS idx_crm_list_members_list_email ON #{p}phoenix_kit_crm_list_members (list_uuid, email) WHERE email IS NOT NULL",
       "CREATE INDEX IF NOT EXISTS idx_crm_list_members_contact ON #{p}phoenix_kit_crm_list_members (contact_uuid)"
     ]
-  end
-
-  # ── guards ────────────────────────────────────────────────────────────
-
-  # A guarded `ADD CONSTRAINT`, matched by name — the pattern core itself
-  # uses (v135.ex) for constraints that `CREATE TABLE IF NOT EXISTS`
-  # cannot express idempotently on its own.
-  defp guarded_constraint(prefix, table, constraint_name, add_sql) do
-    """
-    DO $$
-    BEGIN
-      IF NOT EXISTS (
-        SELECT 1
-        FROM pg_constraint c
-        JOIN pg_class t ON t.oid = c.conrelid
-        JOIN pg_namespace n ON n.oid = t.relnamespace
-        WHERE c.conname = '#{constraint_name}'
-          AND t.relname = '#{table}'
-          AND n.nspname = '#{prefix}'
-      ) THEN
-        #{add_sql};
-      END IF;
-    END
-    $$
-    """
-  end
-
-  defp parse_version(n) do
-    case Integer.parse(n) do
-      {v, ""} when v >= 0 -> v
-      _ -> 0
-    end
-  end
-
-  defp validated_prefix(opts) do
-    prefix =
-      case opts do
-        opts when is_list(opts) -> Keyword.get(opts, :prefix) || "public"
-        %{prefix: prefix} when is_binary(prefix) -> prefix
-        _ -> "public"
-      end
-
-    # Interpolated into DDL — same guard the Legal/projects chains use.
-    # \A..\z, not ^..$: PCRE's $ also matches before a trailing newline, so
-    # "public\n" would pass the anchored-line form. Nothing exploitable
-    # follows (the newline lands inside a quoted literal), but the guard
-    # should mean what it says.
-    unless prefix =~ ~r/\A[a-zA-Z_][a-zA-Z0-9_]*\z/ do
-      raise ArgumentError, "invalid schema prefix: #{inspect(prefix)}"
-    end
-
-    prefix
   end
 end
