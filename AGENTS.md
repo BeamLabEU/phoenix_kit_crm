@@ -667,7 +667,9 @@ Support modules:
 
 Conditional exclusion beyond `:integration`: `:requires_catalogue` (the
 supplier-import tests need `phoenix_kit_cat_suppliers.crm_company_uuid` in the
-test DB).
+test DB), and `:needs_unreleased_core` (a feature on core's `main` that the
+floor does not have yet; `test_helper.exs` names it, and both go when the floor
+moves).
 
 Conformance tests worth knowing about: `core_pin_conformance_test.exs` fails the
 build if the `:phoenix_kit` requirement is re-narrowed to a single core minor

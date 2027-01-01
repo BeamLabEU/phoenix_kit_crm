@@ -17,6 +17,7 @@ No migration.
 
 - **Requires `phoenix_kit >= 3.15.0 and < 4.0.0`** (was `>= 3.14.1`). Update core together with this release (`mix deps.update phoenix_kit`); a host on an older core stays on the previous version.
 - The events panel, the list members, the import report and the organizations table use core's pagers, times, stat tiles and empty state (#54). Event times show in the viewer's time zone on hover and keep themselves current, and the events pager always offers the first and last page.
+- Event times read in words ("5 minutes ago") on a core newer than 3.15.0; on 3.15.0 they stay short ("5m ago") (#55).
 
 ### Fixed
 

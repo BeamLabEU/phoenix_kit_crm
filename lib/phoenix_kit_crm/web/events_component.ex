@@ -139,12 +139,14 @@ defmodule PhoenixKitCRM.Web.EventsComponent do
               <div class="text-xs text-base-content/50" title={format_at(e.inserted_at, @tz)}>
                 <.actor_name entry={e} /> ·
                 <%!-- `<.time_ago>` titles itself in the site's zone; letting the pointer
-                     through keeps the row's title, in the viewer's. --%>
+                     through keeps the row's title, in the viewer's. The long style ("5 minutes
+                     ago") is newer than core 3.15.0, which ignores it: spread, so that
+                     core compiles it without an "undefined attribute" warning. --%>
                 <.time_ago
                   id={"crm-event-time-#{e.uuid}"}
                   datetime={e.inserted_at}
                   class="pointer-events-none"
-                  style="long"
+                  {%{style: "long"}}
                   live
                 />
               </div>

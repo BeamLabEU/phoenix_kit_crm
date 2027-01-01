@@ -203,7 +203,9 @@ exclude =
 #     PHOENIX_KIT_PATH=../phoenix_kit mix test --include needs_unreleased_core
 #
 # Currently: core's long time-ago style (`<.time_ago style="long">`). Delete
-# each from the tests and this line once the pin catches up.
+# each from the tests and this line once the pin catches up, and write the
+# attribute plainly again in `EventsComponent` (it is spread there so that core
+# 3.15.0 compiles it without a warning).
 exclude = exclude ++ [:needs_unreleased_core]
 
 # Start the test Endpoint so Phoenix.LiveViewTest can drive the CRM LiveViews via

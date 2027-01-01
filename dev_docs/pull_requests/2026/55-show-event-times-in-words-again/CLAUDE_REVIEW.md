@@ -51,3 +51,17 @@ did not. `beamlab_countries` 2.2.1 has no relative time, and core `main` keeps
 |---|---|
 | PR #55 on core `main` with beamlab_countries 2.2.1 | compile with warnings as errors, format, credo, `hex.audit`, dialyzer pass; 1184 tests, 0 failures (15 excluded) |
 | `main` (`7fc97fc`) on core 3.15.0 with beamlab_countries 2.2.1 | compile with warnings as errors passes; 1183 tests, 0 failures (15 excluded) |
+
+## Merged without waiting for core (2027-01-01)
+
+Merged into `main` with one change in the commit after the merge: the attribute
+is spread, `{%{style: "long"}}`, where the PR wrote `style="long"`. HEEx does not
+check a spread attribute against the component's declaration, so core 3.15.0
+compiles it without a warning and ignores it ("5m ago"), and a newer core writes
+"5 minutes ago". A host gets the long text by updating core alone.
+
+- **BUG - HIGH (the gate fails on 3.15.0): fixed** by the spread.
+- **IMPROVEMENT - HIGH (raise the floor): no longer needed.** Both cores work.
+- **IMPROVEMENT - MEDIUM (`:needs_unreleased_core`): open until the floor moves past 3.15.0.** The test of the long text fails on 3.15.0, so the tag stays. Then remove the tag and its `test_helper.exs` block, and write the attribute plainly again so that the compiler checks it.
+
+Validated with this change: `mix precommit` passes on core 3.15.0; 1183 tests, 0 failures there (16 excluded: `:requires_catalogue` and the test of the long text), and 1184, 0 failures (15 excluded) on core `main` (`5716b03`) with the tag included.
