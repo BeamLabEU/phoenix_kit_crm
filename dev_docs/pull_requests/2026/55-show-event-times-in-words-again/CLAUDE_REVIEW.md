@@ -35,3 +35,19 @@ the first finding. Nothing was changed on the PR branch.
 
 The seven `SchemaOwnerGuard` failures the PR reports from a shared machine did
 not happen here. The page was not opened in a browser.
+
+## Second look, same day: core #1173 merged, its formats moved to beamlab_countries 2.2.1
+
+Core #1173 is merged, still unreleased (`main` is at 3.15.0, `5716b03`). Of its
+four parts, only the number and money formatting moved: `Number.format_money/3`
+and `Number.separators/1` now read `BeamLabCountries.Formats`. The long time-ago
+did not. `beamlab_countries` 2.2.1 has no relative time, and core `main` keeps
+`<.time_ago style="long">` and the hook's `data-style` as they were reviewed.
+
+- **PR #55 still needs the core release**, and the three findings above stand.
+- **The CRM has nothing to switch to `beamlab_countries`.** It writes no amounts, prices or grouped numbers, and its dates are ISO (`YYYY-MM-DD`). It gets the library through core; a direct dependency would have no caller.
+
+| Setup | Result |
+|---|---|
+| PR #55 on core `main` with beamlab_countries 2.2.1 | compile with warnings as errors, format, credo, `hex.audit`, dialyzer pass; 1184 tests, 0 failures (15 excluded) |
+| `main` (`7fc97fc`) on core 3.15.0 with beamlab_countries 2.2.1 | compile with warnings as errors passes; 1183 tests, 0 failures (15 excluded) |
