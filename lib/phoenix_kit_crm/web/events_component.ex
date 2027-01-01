@@ -144,6 +144,7 @@ defmodule PhoenixKitCRM.Web.EventsComponent do
                   id={"crm-event-time-#{e.uuid}"}
                   datetime={e.inserted_at}
                   class="pointer-events-none"
+                  style="long"
                   live
                 />
               </div>

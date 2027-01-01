@@ -46,6 +46,21 @@ defmodule PhoenixKitCRM.Web.EventsTabLiveTest do
     assert has_element?(view, "time#crm-event-time-#{entry.uuid}[phx-hook='TimeAgo']")
   end
 
+  # Core's long time-ago style comes with the core release after 3.15.0.
+  @tag :needs_unreleased_core
+  test "an event's time reads in words: \"5 minutes ago\"",
+       %{conn: conn, contact: contact, path: path} do
+    at = DateTime.utc_now() |> DateTime.add(-(5 * 60 + 5), :second)
+    entry = log_event(contact, at)
+    {:ok, view, _html} = live(put_test_scope(conn, fake_scope()), path)
+
+    assert has_element?(
+             view,
+             "time#crm-event-time-#{entry.uuid}[data-style='long']",
+             "5 minutes ago"
+           )
+  end
+
   test "the pager offers the first and the last page, and turns the page in place",
        %{conn: conn, contact: contact, path: path} do
     for n <- 1..121,
