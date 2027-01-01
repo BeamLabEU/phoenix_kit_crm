@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.25.0 - 2027-01-01
+
+No migration.
+
+### Added
+
+- **Show older on the interactions feed** (#51). The feed showed the newest 100 interactions with no way to reach the rest; each press brings in 100 more, and a refresh keeps them.
+- **Ukrainian translation** (#52).
+
+### Changed
+
+- **Requires `phoenix_kit >= 3.15.0 and < 4.0.0`** (was `>= 3.14.1`). Update core together with this release (`mix deps.update phoenix_kit`); a host on an older core stays on the previous version.
+- The events panel, the list members, the import report and the organizations table use core's pagers, times, stat tiles and empty state (#54). Event times show in the viewer's time zone on hover and keep themselves current, and the events pager always offers the first and last page.
+
+### Fixed
+
+- **`mix phoenix_kit.update` no longer takes an unreadable database for a missing installation.** The migration version is read through core's `ModuleChain`, which raises when it cannot read it. A failed read used to count as "not installed", which could produce a migration whose rollback drops the module's tables. (#54)
+- The Lists page's Active tab has its own label in Estonian and Russian; it used the word for a single record's status.
+- The company picker says that the company is picked, not the role.
+
 ## 0.24.0 - 2026-12-28
 
 ### Changed

@@ -1,7 +1,7 @@
 defmodule PhoenixKitCRM.MixProject do
   use Mix.Project
 
-  @version "0.24.0"
+  @version "0.25.0"
   @source_url "https://github.com/BeamLabEU/phoenix_kit_crm"
 
   def project do
